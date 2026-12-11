@@ -1,0 +1,6 @@
+# Run without MySQL (in-memory, data lost on restart):  ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
+spring:
+  datasource:
+    url: jdbc:h2:mem:wasteroute;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:

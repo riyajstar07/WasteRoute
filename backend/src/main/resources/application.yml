@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: wasteroute
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/wasteroute_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: Asia/Kolkata
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: ${PORT:8080}
+
+wasteroute:
+  green-max: 60
+  red-min: 80
+  hold-minutes: 30
+  checkin-radius-meters: 200
+  escalation-minutes: ${ESCALATION_MINUTES:240}
+  search-radius-km: 15
+  # map centre and demo data location (Lucknow); change to your city
+  demo-lat: ${DEMO_LAT:26.8467}
+  demo-lng: ${DEMO_LNG:80.9462}
+  upload-dir: ${UPLOAD_DIR:uploads}
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173,http://127.0.0.1:5173,http://192.168.*.*:5173}
+  # set JWT_SECRET to your own long random value
+  jwt-secret: ${JWT_SECRET:change-this-dev-secret-to-a-long-random-string-123456}
+  jwt-hours: 12
+  ai-model: ${AI_MODEL:claude-opus-5-5}

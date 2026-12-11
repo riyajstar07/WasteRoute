@@ -1,0 +1,168 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Navigation, Timer, X, MapPin, Zap, QrCode } from "lucide-react";
+import { pointApi, driverApi } from "../../api";
+import { errMsg } from "../../api/axios";
+import { useAuth } from "../../context/AuthContext";
+import { useMyLocation } from "../../hooks/useMyLocation";
+import { useToast } from "../../components/Toast";
+import PointMap from "../../components/PointMap";
+import LocationBar from "../../components/LocationBar";
+import { Badge, BinMeter, Button, Card, Empty, PageTitle, colourLabel, fmtClock } from "../../components/ui";
+import { speak } from "../../components/Sahayak";
+
+export function useCountdown(seconds) {
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => { setLeft(seconds); }, [seconds]);
+  useEffect(() => {
+    if (left == null || left <= 0) return;
+    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [left > 0]); // eslint-disable-line
+  return left;
+}
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const directions = (lat, lng) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+function ActiveReservation({ r, onCancel }) {
+  const left = useCountdown(r.secondsLeft);
+  const pct = Math.round((left / (30 * 60)) * 100);
+  return (
+    <Card className="overflow-hidden rise">
+      <div className="bg-forest-900 route-texture text-white p-5 sm:p-6 flex flex-wrap items-center gap-5">
+        <div className="relative w-24 h-24 shrink-0">
+          <svg viewBox="0 0 100 100" className="w-24 h-24 -rotate-90">
+            <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.15)" strokeWidth="9" fill="none" />
+            <circle cx="50" cy="50" r="44" stroke="#C8F169" strokeWidth="9" fill="none" strokeLinecap="round"
+              strokeDasharray={276.5} strokeDashoffset={276.5 * (1 - Math.min(100, pct) / 100)} />
+          </svg>
+          <div className="absolute inset-0 grid place-items-center font-display font-bold text-xl">{mmss(left)}</div>
+        </div>
+        <div className="flex-1 min-w-[200px]">
+          <p className="text-xs uppercase tracking-[0.18em] text-lime-glow font-bold">Space held for you</p>
+          <p className="font-display text-2xl font-bold mt-1">{r.pointName}</p>
+          <p className="text-white/70 text-sm mt-0.5">{r.loadTons} t reserved · until {fmtClock(r.expiresAt)}</p>
+        </div>
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          <a href={directions(r.pointLatitude, r.pointLongitude)} target="_blank" rel="noreferrer"
+            className="h-12 px-4 rounded-2xl bg-white/10 hover:bg-white/15 font-semibold inline-flex items-center gap-2"><Navigation size={18} /> Directions</a>
+          <Link to="/driver/check-in" className="h-12 px-5 rounded-2xl bg-lime-glow text-forest-950 font-bold inline-flex items-center gap-2"><QrCode size={18} /> I've arrived</Link>
+          <button onClick={onCancel} className="h-12 w-12 rounded-2xl bg-white/10 hover:bg-white/15 grid place-items-center" aria-label="Cancel reservation"><X size={18} /></button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+export default function DriverHome() {
+  const { user, config } = useAuth();
+  const loc = useMyLocation();
+  const toast = useToast();
+  const load = user.vehicle?.capacityTons || 1;
+  const [points, setPoints] = useState([]);
+  const [best, setBest] = useState(null);
+  const [active, setActive] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [busy, setBusy] = useState(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [all, near, act] = await Promise.all([
+        pointApi.list(loc.pos.lat, loc.pos.lng),
+        pointApi.nearest(loc.pos.lat, loc.pos.lng, load),
+        driverApi.active(),
+      ]);
+      setPoints(all); setBest(near); setActive(act);
+    } catch (e) { toast(errMsg(e), "error"); }
+  }, [loc.pos.lat, loc.pos.lng, load]); // eslint-disable-line
+
+  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    const h = () => refresh();
+    window.addEventListener("wr:refresh", h);
+    const t = setInterval(refresh, 30000);
+    return () => { window.removeEventListener("wr:refresh", h); clearInterval(t); };
+  }, [refresh]);
+
+  const reserve = async (p) => {
+    setBusy(p.id);
+    try {
+      const r = await driverApi.reserve(p.id);
+      setActive(r);
+      toast(`Space held at ${p.name} for ${config.holdMinutes} minutes`);
+      speak(`${p.name} पर आपकी जगह ${config.holdMinutes} मिनट के लिए रिज़र्व हो गई।`);
+      refresh();
+    } catch (e) {
+      const alt = e?.response?.data?.alternatives;
+      toast(errMsg(e) + (alt?.length ? ` Try ${alt[0].name}.` : ""), "error");
+      refresh();
+    } finally { setBusy(null); }
+  };
+  const cancel = async () => {
+    try { await driverApi.cancel(active.id); setActive(null); toast("Reservation cancelled", "info"); refresh(); }
+    catch (e) { toast(errMsg(e), "error"); }
+  };
+
+  if (!user.vehicle) {
+    return <Card className="p-6"><Empty icon={MapPin} title="No van assigned yet" text="Ask your admin to assign a van to your account." /></Card>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageTitle kicker={`${user.vehicle.regNumber} · ${load} t van`} title="Where can I dump?" />
+      {active && <ActiveReservation r={active} onCancel={cancel} />}
+
+      <div className="grid lg:grid-cols-[1.35fr_1fr] gap-6">
+        <div className="space-y-3">
+          <LocationBar loc={loc} />
+          <PointMap points={points} me={loc.pos} selectedId={selected?.id} onSelect={setSelected}
+            onPick={loc.demo ? loc.setDemoPos : null} height={460} />
+          <div className="flex flex-wrap gap-3 text-sm">
+            {Object.entries(colourLabel).map(([k, v]) => <Badge key={k} colour={k}>{v}</Badge>)}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {selected && (
+            <Card className="p-5 rise border-forest-700/30">
+              <div className="flex gap-4">
+                <BinMeter percent={selected.fillPercent} colour={selected.colour} size={64} />
+                <div className="flex-1 min-w-0">
+                  <p className="font-display font-bold text-lg leading-tight">{selected.name}</p>
+                  <p className="text-sm text-forest-900/60">{selected.distanceKm} km · {selected.freeSpaceTons} t free of {selected.capacityTons} t</p>
+                  {selected.expectedFullAt && <p className="text-sm text-forest-900/60">Full by about {fmtClock(selected.expectedFullAt)}</p>}
+                </div>
+                <button onClick={() => setSelected(null)} className="text-forest-900/40" aria-label="Close"><X size={18} /></button>
+              </div>
+              <Button className="w-full mt-4" disabled={!!active || selected.freeSpaceTons < load} loading={busy === selected.id} onClick={() => reserve(selected)}>
+                {selected.freeSpaceTons < load ? "Not enough space" : active ? "You already have a reservation" : "Reserve here"}
+              </Button>
+            </Card>
+          )}
+
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl font-bold flex items-center gap-2"><Zap size={20} className="text-lime-deep" /> Best for your {load} t</h2>
+          </div>
+          {best === null ? null : best.length === 0 ? (
+            <Card className="p-2"><Empty icon={MapPin} title="No point with enough space nearby" text="The admin has been alerted. Try again in a few minutes." /></Card>
+          ) : (
+            best.map((p, i) => (
+              <Card key={p.id} className={`p-4 flex items-center gap-4 ${i === 0 ? "ring-2 ring-lime-glow" : ""}`}>
+                <BinMeter percent={p.fillPercent} colour={p.colour} />
+                <div className="flex-1 min-w-0">
+                  {i === 0 && <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-lime-deep">Nearest with space</p>}
+                  <p className="font-semibold leading-tight truncate">{p.name}</p>
+                  <p className="text-sm text-forest-900/60">{p.distanceKm} km · {p.freeSpaceTons} t free</p>
+                </div>
+                <Button size="sm" variant={i === 0 ? "lime" : "ghost"} disabled={!!active} loading={busy === p.id} onClick={() => reserve(p)}>
+                  <Timer size={16} /> Reserve
+                </Button>
+              </Card>
+            ))
+          )}
+          <p className="text-xs text-forest-900/50">Points that are full or can't fit your load are hidden from this list. Reserving holds the space for {config.holdMinutes} minutes.</p>
+        </div>
+      </div>
+    </div>
+  );
+}

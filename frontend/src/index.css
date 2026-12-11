@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+  --color-forest-950: #072219;
+  --color-forest-900: #0E3B2E;
+  --color-forest-800: #14503F;
+  --color-forest-700: #1B6650;
+  --color-forest-100: #DCEDE4;
+  --color-forest-50: #EEF6F1;
+  --color-lime-glow: #C8F169;
+  --color-lime-deep: #9CCB2E;
+  --color-paper: #F5F3EC;
+  --color-ink: #13201B;
+  --color-fill-green: #2FA36B;
+  --color-fill-yellow: #F2B632;
+  --color-fill-red: #E5533D;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.hindi { font-family: "Noto Sans Devanagari", var(--font-sans); }
+
+/* subtle dotted "route map" texture used on hero panels */
+.route-texture {
+  background-image: radial-gradient(rgba(200, 241, 105, 0.18) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+.leaflet-container { font-family: var(--font-sans); border-radius: inherit; z-index: 0; }
+.leaflet-popup-content-wrapper { border-radius: 16px; }
+.pin { display: grid; place-items: center; }
+.pin-body {
+  width: 34px; height: 34px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg);
+  border: 3px solid #fff; box-shadow: 0 6px 14px rgba(7, 34, 25, .35);
+  display: grid; place-items: center;
+}
+.pin-body span { transform: rotate(45deg); color: #fff; font: 700 11px/1 var(--font-sans); }
+.pin-selected .pin-body { outline: 4px solid var(--color-lime-glow); }
+.me-dot { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(37,99,235,.2); }
+
+@keyframes pulse-ring { 0% { transform: scale(.9); opacity: .7 } 100% { transform: scale(1.6); opacity: 0 } }
+.mic-pulse::before { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: var(--color-lime-glow); animation: pulse-ring 1.2s ease-out infinite; z-index: -1; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+.rise { animation: rise .35s ease both; }
+#qr-reader video { border-radius: 20px; }

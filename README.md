@@ -1,1 +1,170 @@
-# WasteRoute
+# WasteRoute — smart dumping-point locator
+
+Waste vans see which collection point has space **before** they drive there, reserve that space for 30 minutes,
+and check in with a QR code. Points that fill up call the clearing truck on their own, and the admin is alerted
+if a point stays full too long. Citizens can report roadside waste with one photo. **Sahayak** (Hindi voice + chat
+helper) makes the app usable for people who don't read much.
+
+**Stack:** React 19 + Vite + Tailwind · Spring Boot 4 (Java 21+) · MySQL 8 · Leaflet maps · Claude AI (optional)
+
+```
+WasteRoute/
+├── backend/    Spring Boot API  (controller → service → repository → MySQL)
+└── frontend/   React app       (driver, truck, citizen and admin screens)
+```
+
+---
+
+## 1. Run it
+
+You need **Java 21 or newer**, **Node 20+**, and **MySQL 8**.
+
+### a) Database
+MySQL creates the database by itself the first time (`createDatabaseIfNotExist=true`).
+Only give the app a user that can create it — or create it once yourself:
+
+```sql
+CREATE DATABASE wasteroute_db;
+```
+
+### b) Backend (port 8080)
+Set your MySQL login as environment variables (don't write the password into the code):
+
+```bash
+cd backend
+export DB_USERNAME=root
+export DB_PASSWORD='your-mysql-password'
+./mvnw spring-boot:run
+```
+
+Windows (PowerShell): `$env:DB_USERNAME="root"; $env:DB_PASSWORD="..."; .\mvnw.cmd spring-boot:run`
+
+Tables are created automatically (`ddl-auto=update`) and demo data is added on the first start.
+
+**No MySQL handy?** Run with the in-memory H2 database instead (data is lost on restart):
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
+```
+
+### c) Frontend (port 5173)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173. To try it on your phone, open `http://<your-laptop-ip>:5173` on the same Wi-Fi.
+(Camera and real GPS on a phone need HTTPS; on plain HTTP use **Demo** location mode and type the QR code.)
+
+### d) Turn on the AI (optional)
+Sahayak works without AI using simple keyword rules. For full AI (understands any Hindi/Hinglish sentence,
+fills complaints from a photo, writes the admin summary) sign in once and restart the backend:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY
+```
+
+The key/sign-in stays on the server; the browser never sees it. Model: `claude-opus-5-5`
+(change with env var `AI_MODEL`). Server-side fallbacks are enabled, so if the model declines a request
+the API retries it on a fallback model automatically.
+
+---
+
+## 2. Demo accounts
+
+Created by `backend/src/main/java/com/wasteroute/config/DataSeeder.java` (only when the database is empty).
+They are also one-click buttons on the login page. **Change these passwords before any real use.**
+
+| Role | Phone | Password | Notes |
+|---|---|---|---|
+| Admin | 9000000001 | Admin@123 | Whole city |
+| Van driver | 9000000002 | Demo@1234 | Van UP32-V-1101, 1 t, North Zone |
+| Van driver | 9000000003 | Demo@1234 | Van UP32-V-1102, 1.5 t, South Zone |
+| Truck team | 9000000004 | Demo@1234 | Truck UP32-T-2201, North Zone |
+| Truck team | 9000000005 | Demo@1234 | Truck UP32-T-2202, South Zone |
+| Citizen | 9000000006 | Demo@1234 | |
+
+Demo points are around Lucknow (change `DEMO_LAT` / `DEMO_LNG`). Each seeded point's QR code is `WR-P<id>-DEMO`.
+Point A starts 100 % full and red for 5 hours, so the escalation alert shows up a few seconds after start.
+
+---
+
+## 3. Demo script (5 minutes)
+
+1. **Driver** → *Find space*: map pins show fill %. Tap **Reserve** on the best point → 30:00 countdown.
+2. **Check in** → choose *Demo: stand at a point…* (or scan the QR with the camera) → **Done, I've unloaded**.
+3. Press the **mic** and say *"खाली जगह बताओ"* or *"रिज़र्व करो"* — Sahayak answers out loud in Hindi.
+4. Unload at a point until it passes 80 % → **Truck** gets an alert → *Mark cleared* with a photo.
+5. **Citizen** → *Report* → photo + type → admin assigns a van → citizen sees *Cleaned*.
+6. **Admin** → live overview, Hindi summary, 14-day chart, busiest points, CSV export, print QR labels,
+   add points / vehicles / users, block users, assign complaints.
+
+---
+
+## 4. Business rules (`backend/src/main/resources/application.yml`)
+
+| Rule | Value |
+|---|---|
+| Colours | green < 60 %, yellow 60–79 %, red ≥ 80 % |
+| Reservation hold | 30 min (expired ones are freed every 30 s) |
+| Check-in distance | within 200 m of the point (GPS) + the point's QR |
+| Free space | capacity − current load − active reservations |
+| Truck alert | when a point turns red, and again at 100 % |
+| Escalation to admin | red for 240 min without clearing (`ESCALATION_MINUTES`) |
+| "Full by" prediction | last 24 h fill rate, recalculated every 5 min |
+| Search radius | 15 km |
+
+Two vans can't grab the last space at the same time: reserve, check-in and clear lock the point row
+(`SELECT … FOR UPDATE`).
+
+---
+
+## 5. Backend structure (`com.wasteroute`)
+
+| Package | What's in it |
+|---|---|
+| `controller` | REST endpoints under `/api/v1` (Auth, Point, Driver, Truck, Complaint, Ai, Notification, Admin, Public) |
+| `service` | All business logic: `PointService`, `ReservationService`, `DumpService`, `ClearingService`, `ComplaintService`, `AlertService`, `DashboardService`, `AiService`, `AdminService`, `AuthService`, `StorageService` |
+| `repository` | Spring Data JPA repositories (custom JPQL sums, pessimistic lock) |
+| `entity` | `User`, `Zone`, `Vehicle`, `DumpPoint`, `Reservation`, `DumpLog`, `Clearing`, `Complaint`, `Notification` |
+| `scheduler` | Reservation expiry, prediction, escalation jobs (`@Scheduled`) |
+| `security` | JWT (12 h) filter, role checks (`DRIVER`, `TRUCK`, `CITIZEN`, `ADMIN`), BCrypt passwords |
+| `config` | Security/CORS, upload folder, demo data seeder |
+| `exception` | One JSON error format: `{success, message, errorCode, fieldErrors, alternatives}` |
+
+Main endpoints: `POST /auth/login`, `GET /points`, `GET /points/nearest-available`, `POST /reservations`,
+`POST /dumps`, `GET /truck/pending-points`, `POST /points/{id}/clear`, `POST /complaints`, `POST /ai/command`,
+`POST /ai/chat`, `GET /dashboard/summary`, `GET /reports/export`, plus `/admin/*` CRUD.
+
+## 6. Environment variables
+
+| Variable | Default | Use |
+|---|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3306/wasteroute_db?...` | MySQL URL |
+| `DB_USERNAME` / `DB_PASSWORD` | `root` / empty | MySQL login |
+| `JWT_SECRET` | a dev value | **Set your own long random value** for anything beyond local demo |
+| `FRONTEND_ORIGIN` | localhost:5173 + LAN | Allowed CORS origins |
+| `ANTHROPIC_API_KEY` | — | Optional AI (or `ant auth login`) |
+| `AI_MODEL` | `claude-opus-5-5` | Claude model |
+| `DEMO_LAT` / `DEMO_LNG` | Lucknow | Map centre and demo data location |
+| `ESCALATION_MINUTES` | 240 | Escalation time |
+| `VITE_API_ORIGIN` (frontend) | `http://<same host>:8080` | Backend address |
+
+---
+
+## 7. Deploy (one Docker image)
+
+The `Dockerfile` in the repo root builds the React app, puts it inside the Spring Boot jar and runs everything on
+one URL (`$PORT`, default 8080). Any Docker host works (Render, Railway, Fly.io, a VPS).
+
+Set these environment variables on the host:
+
+| Variable | Value |
+|---|---|
+| `DB_URL` | `jdbc:mysql://<host>:<port>/<database>?useSSL=true&serverTimezone=Asia/Kolkata` |
+| `DB_USERNAME` / `DB_PASSWORD` | from your MySQL provider |
+| `JWT_SECRET` | a long random string (48+ characters) |
+| `ANTHROPIC_API_KEY` | optional, for full AI |
+
+Without a MySQL database you can still run a demo with `SPRING_PROFILES_ACTIVE=h2` (data resets on every restart).
+Uploaded photos are stored on the server's disk (`UPLOAD_DIR`); on free hosts that disk is wiped on redeploy.
