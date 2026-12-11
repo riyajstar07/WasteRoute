@@ -168,3 +168,14 @@ Set these environment variables on the host:
 
 Without a MySQL database you can still run a demo with `SPRING_PROFILES_ACTIVE=h2` (data resets on every restart).
 Uploaded photos are stored on the server's disk (`UPLOAD_DIR`); on free hosts that disk is wiped on redeploy.
+
+### Frontend on Vercel
+
+1. On vercel.com: **Add New → Project → import `riyajstar07/WasteRoute`**.
+2. Set **Root Directory** to `frontend` (framework: Vite is detected from `frontend/vercel.json`).
+3. Add the environment variable `VITE_API_ORIGIN` = your backend URL (e.g. `https://wasteroute-api.onrender.com`).
+4. On the backend, add the Vercel URL to `FRONTEND_ORIGIN`, e.g.
+   `FRONTEND_ORIGIN=https://wasteroute.vercel.app,https://*.vercel.app`.
+
+Vercel cannot run the Spring Boot backend (Java, scheduled jobs). Run the backend with the Dockerfile on a
+Docker host such as Render.
