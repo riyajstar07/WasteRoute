@@ -4,10 +4,11 @@ services:
     name: wasteroute-api
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/public/config
     envVars:
-      - key: DB_URL          # jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED&serverTimezone=Asia/Kolkata
+      - key: DB_URL          # jdbc:mysql://HOST:4000/wasteroute?sslMode=VERIFY_IDENTITY&createDatabaseIfNotExist=true&serverTimezone=Asia/Kolkata
         sync: false
       - key: DB_USERNAME
         sync: false
