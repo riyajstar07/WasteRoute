@@ -1,0 +1,25 @@
+# Render Blueprint: New → Blueprint → pick this repo. Fill the DB_* values from your MySQL provider (e.g. Aiven).
+services:
+  - type: web
+    name: wasteroute-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/public/config
+    envVars:
+      - key: DB_URL          # jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED&serverTimezone=Asia/Kolkata
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: https://*.vercel.app,http://localhost:5173
+      - key: UPLOAD_DIR
+        value: /tmp/uploads
+      - key: JAVA_OPTS
+        value: -Xmx320m -XX:+UseSerialGC -Xss512k
+      - key: ANTHROPIC_API_KEY   # optional, for full AI
+        sync: false
