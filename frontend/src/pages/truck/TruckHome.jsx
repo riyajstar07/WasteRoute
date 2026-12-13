@@ -30,7 +30,7 @@ export default function TruckHome() {
     setBusy(true);
     try {
       const r = await pointApi.clear(clearing.id, photo, tons || null);
-      toast(`${r.pointName} cleared — now ${r.newLoadTons} t`);
+      toast(`${r.pointName} cleared, now at ${r.newLoadTons} t`);
       setClearing(null); setPhoto(null); setTons("");
       load();
     } catch (e) { toast(errMsg(e), "error"); } finally { setBusy(false); }
@@ -41,15 +41,15 @@ export default function TruckHome() {
     <div className="space-y-6">
       <PageTitle kicker="Clearing truck" title="Points to clear" />
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <Card className="p-5 bg-fill-red/8"><p className="text-sm text-forest-900/60">Red (urgent)</p><p className="font-display text-4xl font-extrabold text-fill-red">{red.length}</p></Card>
-        <Card className="p-5"><p className="text-sm text-forest-900/60">Filling up</p><p className="font-display text-4xl font-extrabold">{(list?.length || 0) - red.length}</p></Card>
+        <Card className="p-5 bg-fill-red/8"><p className="text-sm text-forest-900/60">Red (urgent)</p><p className="text-4xl font-bold text-fill-red">{red.length}</p></Card>
+        <Card className="p-5"><p className="text-sm text-forest-900/60">Filling up</p><p className="text-4xl font-bold">{(list?.length || 0) - red.length}</p></Card>
       </div>
 
       <div className="grid lg:grid-cols-[1fr_1.1fr] gap-6">
         <PointMap points={list || []} me={loc.pos} height={420} onSelect={(p) => setClearing(p)} onPick={loc.demo ? loc.setDemoPos : null} />
         <div className="space-y-3">
           {list === null ? <Spinner /> : list.length === 0 ? (
-            <Card><Empty icon={CheckCircle2} title="All clear!" text="No point in your zone needs clearing right now." /></Card>
+            <Card><Empty icon={CheckCircle2} title="Nothing to clear" text="No point in your zone needs clearing right now." /></Card>
           ) : list.map((p) => (
             <Card key={p.id} className={`p-4 ${p.colour === "RED" ? "ring-2 ring-fill-red/40" : ""}`}>
               <div className="flex items-center gap-4">

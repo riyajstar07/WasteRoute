@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
   --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
-  --color-forest-950: #072219;
-  --color-forest-900: #0E3B2E;
-  --color-forest-800: #14503F;
-  --color-forest-700: #1B6650;
+  --color-forest-950: #13281F;
+  --color-forest-900: #1F4D3A;
+  --color-forest-800: #285E48;
+  --color-forest-700: #2F6B52;
   --color-forest-100: #DCEDE4;
   --color-forest-50: #EEF6F1;
-  --color-lime-glow: #C8F169;
-  --color-lime-deep: #9CCB2E;
-  --color-paper: #F5F3EC;
+  --color-lime-glow: #E3A63B;
+  --color-lime-deep: #B97E1C;
+  --color-paper: #F4EFE3;
   --color-ink: #13201B;
   --color-fill-green: #2FA36B;
   --color-fill-yellow: #F2B632;
@@ -26,14 +26,9 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-.font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.font-display { font-family: var(--font-display); }
 .hindi { font-family: "Noto Sans Devanagari", var(--font-sans); }
 
-/* subtle dotted "route map" texture used on hero panels */
-.route-texture {
-  background-image: radial-gradient(rgba(200, 241, 105, 0.18) 1.2px, transparent 1.2px);
-  background-size: 18px 18px;
-}
 
 .leaflet-container { font-family: var(--font-sans); border-radius: inherit; z-index: 0; }
 .leaflet-popup-content-wrapper { border-radius: 16px; }

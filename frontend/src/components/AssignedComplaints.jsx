@@ -10,7 +10,7 @@ export default function AssignedComplaints({ fetcher }) {
   if (!items.length) return null;
   return (
     <div>
-      <h2 className="font-display text-xl font-bold mb-3 flex items-center gap-2"><MessageSquareWarning size={20} className="text-fill-yellow" /> Citizen reports for you</h2>
+      <h2 className="text-xl font-bold mb-3 flex items-center gap-2"><MessageSquareWarning size={20} className="text-fill-yellow" /> Citizen reports for you</h2>
       <div className="grid sm:grid-cols-2 gap-3">
         {items.map((c) => (
           <Card key={c.id} className="p-3 flex gap-3">

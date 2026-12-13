@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, MessageCircleHeart, Send, Volume2, X, Sparkles } from "lucide-react";
+import { Mic, MessageCircleHeart, Send, Volume2, X } from "lucide-react";
 import { aiApi } from "../api";
 import { errMsg } from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -103,9 +103,9 @@ export default function Sahayak() {
 
       {open && (
         <div className="rise fixed z-[1200] right-4 left-4 sm:left-auto bottom-44 lg:bottom-48 sm:w-[380px] h-[min(520px,60vh)] bg-paper rounded-[28px] shadow-2xl border border-forest-900/10 flex flex-col overflow-hidden">
-          <div className="bg-forest-900 route-texture text-white px-5 py-4 flex items-center justify-between">
+          <div className="bg-forest-900 text-white px-5 py-4 flex items-center justify-between">
             <div>
-              <p className="font-display font-bold text-lg flex items-center gap-2">Sahayak <Sparkles size={16} className="text-lime-glow" /></p>
+              <p className="font-bold text-lg flex items-center gap-2">Sahayak</p>
               <p className="text-xs text-white/70">{config.aiEnabled ? "AI helper · Hindi / English" : "Simple helper · Hindi / English"}</p>
             </div>
             <button onClick={() => setOpen(false)} className="w-9 h-9 grid place-items-center rounded-full hover:bg-white/10" aria-label="Close"><X size={18} /></button>

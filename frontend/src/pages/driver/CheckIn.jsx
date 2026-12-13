@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
-import { Camera, CameraOff, CheckCircle2, Keyboard, MapPin, PartyPopper } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, Keyboard, MapPin } from "lucide-react";
 import { driverApi, pointApi } from "../../api";
 import { errMsg } from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -66,20 +66,20 @@ export default function CheckIn() {
       speak(`${r.pointName} पर कूड़ा डाल दिया गया। धन्यवाद।`);
     } catch (e) {
       const alt = e?.response?.data?.alternatives;
-      setError(errMsg(e) + (alt?.length ? ` Nearest with space: ${alt.map((a) => `${a.name} (${a.distanceKm} km)`).join(", ")}` : ""));
+      setError(errMsg(e) + (alt?.length ? ` Points with space nearby: ${alt.map((a) => `${a.name} (${a.distanceKm} km)`).join(", ")}` : ""));
     } finally { setBusy(false); }
   };
 
   if (done) {
     return (
       <div className="max-w-lg mx-auto text-center pt-6 rise">
-        <div className="mx-auto w-20 h-20 rounded-full bg-lime-glow grid place-items-center"><PartyPopper size={36} className="text-forest-950" /></div>
-        <h1 className="font-display text-4xl font-extrabold mt-5">Unloaded!</h1>
+        <div className="mx-auto w-20 h-20 rounded-full bg-lime-glow grid place-items-center"><CheckCircle2 size={36} className="text-forest-950" /></div>
+        <h1 className="text-4xl font-bold mt-5">Dump recorded</h1>
         <p className="text-forest-900/60 mt-2">{done.message}</p>
         <Card className="p-5 mt-6 flex items-center gap-5 text-left">
           <BinMeter percent={done.fillPercent} colour={done.colour} size={72} />
           <div>
-            <p className="font-display text-xl font-bold">{done.pointName}</p>
+            <p className="text-xl font-bold">{done.pointName}</p>
             <p className="text-sm text-forest-900/60">Now {done.fillPercent}% full · {done.newLoadTons} t</p>
             {done.colour === "RED" && <p className="text-sm font-semibold text-fill-red mt-1">Clearing truck has been alerted.</p>}
           </div>

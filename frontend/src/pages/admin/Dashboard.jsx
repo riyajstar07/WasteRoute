@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Download, Sparkles, Volume2, Siren, Truck, Weight, MessageSquareWarning, Timer } from "lucide-react";
+import { Download, Volume2, Siren, Truck, Weight, MessageSquareWarning, Timer } from "lucide-react";
 import { adminApi, aiApi, pointApi } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import PointMap from "../../components/PointMap";
@@ -11,7 +11,7 @@ function Stat({ icon: I, label, value, tone }) {
   return (
     <Card className="p-5">
       <span className={`w-10 h-10 rounded-2xl grid place-items-center ${tone || "bg-forest-50 text-forest-700"}`}><I size={20} /></span>
-      <p className="font-display text-3xl font-extrabold mt-3">{value}</p>
+      <p className="text-3xl font-bold mt-3">{value}</p>
       <p className="text-sm text-forest-900/60">{label}</p>
     </Card>
   );
@@ -48,15 +48,14 @@ export default function Dashboard() {
   const total = s ? s.greenPoints + s.yellowPoints + s.redPoints : 0;
   return (
     <div className="space-y-6">
-      <PageTitle kicker="City overview · live" title="Today in WasteRoute">
+      <PageTitle kicker="All zones" title="Today">
         <Button size="sm" variant="ghost" onClick={exportCsv}><Download size={16} /> CSV</Button>
       </PageTitle>
 
       <Card className="overflow-hidden">
-        <div className="bg-forest-900 route-texture text-white p-5 sm:p-6 flex flex-wrap gap-4 items-start">
-          <span className="w-11 h-11 rounded-2xl bg-lime-glow text-forest-950 grid place-items-center shrink-0"><Sparkles size={22} /></span>
-          <div className="flex-1 min-w-[220px]">
-            <p className="text-xs uppercase tracking-[0.18em] text-lime-glow font-bold">Sahayak summary</p>
+        <div className="bg-forest-900 text-white p-5 sm:p-6 flex flex-wrap gap-4 items-start">
+                    <div className="flex-1 min-w-[220px]">
+            <p className="text-sm text-white/70">Summary</p>
             <p className="hindi text-lg mt-1 leading-relaxed">{summary ? summary.reply : "Get a plain-language summary of today in Hindi."}</p>
           </div>
           <div className="flex gap-2">
@@ -79,7 +78,7 @@ export default function Dashboard() {
       <div className="grid lg:grid-cols-[1.3fr_1fr] gap-6">
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-display text-xl font-bold">Points right now</h2>
+            <h2 className="text-xl font-bold">Points right now</h2>
             {s && <span className="text-sm text-forest-900/60">{s.overallFillPercent}% of all capacity used</span>}
           </div>
           {s && (
@@ -92,7 +91,7 @@ export default function Dashboard() {
           <PointMap points={points} height={320} renderPopup={(p) => <div><b>{p.name}</b><br />{p.fillPercent}% · {p.currentLoadTons}/{p.capacityTons} t</div>} />
         </Card>
         <Card className="p-5">
-          <h2 className="font-display text-xl font-bold mb-4">Busiest points · 7 days</h2>
+          <h2 className="text-xl font-bold mb-4">Busiest points · 7 days</h2>
           <div className="space-y-3">
             {busiest.map((b, i) => (
               <div key={b.pointId}>
@@ -105,7 +104,7 @@ export default function Dashboard() {
       </div>
 
       <Card className="p-5">
-        <h2 className="font-display text-xl font-bold mb-4">Waste collected · last 14 days</h2>
+        <h2 className="text-xl font-bold mb-4">Waste collected · last 14 days</h2>
         <div className="h-72">
           <ResponsiveContainer>
             <BarChart data={daily} margin={{ left: -18 }}>

@@ -41,18 +41,15 @@ export default function Login() {
 
   return (
     <div className="min-h-full grid lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative bg-forest-900 route-texture text-white p-7 sm:p-12 flex flex-col overflow-hidden">
+      <section className="relative bg-forest-900 text-white p-7 sm:p-12 flex flex-col overflow-hidden">
         <Logo light />
         <div className="my-auto pt-12 pb-8 max-w-xl">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm text-lime-glow font-semibold">
-            <span className="w-2 h-2 rounded-full bg-lime-glow" /> Live dumping-point space
-          </p>
-          <h1 className="font-display text-5xl sm:text-6xl font-extrabold leading-[0.95] mt-5">
-            Find space,<br />not <span className="text-lime-glow">trouble.</span>
+          <h1 className="text-4xl sm:text-5xl font-bold leading-tight">
+            Check the dumping point before you drive there.
           </h1>
           <p className="text-white/75 text-lg mt-5 max-w-md">
-            Vans see which collection point has room before they drive. Full points call the truck by themselves.
-            No more waste dumped by the road.
+            Drivers can see which collection point still has room. When a point fills up, the clearing truck
+            for that zone gets a message.
           </p>
           <div className="mt-9 grid grid-cols-3 gap-3 max-w-md">
             {[["GREEN", "Space", "#2FA36B"], ["YELLOW", "Filling", "#F2B632"], ["RED", "Truck called", "#E5533D"]].map(([k, l, c]) => (
@@ -65,8 +62,7 @@ export default function Login() {
             ))}
           </div>
         </div>
-        <div className="absolute -right-24 -bottom-24 w-80 h-80 rounded-full bg-lime-glow/10 blur-2xl" />
-      </section>
+              </section>
 
       <section className="p-6 sm:p-12 flex items-center justify-center">
         <div className="w-full max-w-md">
@@ -78,7 +74,7 @@ export default function Login() {
               </button>
             ))}
           </div>
-          <h2 className="font-display text-3xl font-extrabold">{mode === "login" ? "Welcome back" : "Join as a citizen"}</h2>
+          <h2 className="text-3xl font-bold">{mode === "login" ? "Log in" : "Sign up as a citizen"}</h2>
           <p className="text-forest-900/60 mt-1">{mode === "login" ? "Use the phone number given by your municipality." : "Report waste on roads and see free points near you."}</p>
 
           <form onSubmit={submit} className="mt-6 space-y-3">
@@ -96,7 +92,7 @@ export default function Login() {
 
           {mode === "login" && (
             <div className="mt-9">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-900/50 mb-3">Try a demo account</p>
+              <p className="text-sm text-forest-900/60 mb-3">Demo accounts</p>
               <div className="grid grid-cols-2 gap-2.5">
                 {DEMO.map((d) => (
                   <button key={d.role} onClick={(e) => submit(e, d)} disabled={busy}

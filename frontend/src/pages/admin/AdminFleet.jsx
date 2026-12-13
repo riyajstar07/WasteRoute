@@ -49,7 +49,7 @@ export default function AdminFleet() {
                 <div className="flex items-start gap-3">
                   <span className={`w-11 h-11 rounded-2xl grid place-items-center ${v.type === "TRUCK" ? "bg-forest-900 text-lime-glow" : "bg-lime-glow text-forest-950"}`}><Truck size={20} /></span>
                   <div className="flex-1">
-                    <p className="font-display font-bold">{v.regNumber}</p>
+                    <p className="font-bold">{v.regNumber}</p>
                     <p className="text-sm text-forest-900/60">{v.type === "VAN" ? "Van" : "Truck"} · {v.capacityTons} t · {v.zoneName || "No zone"}</p>
                     <p className="text-sm">{v.driverName || <span className="text-fill-red">No driver</span>}</p>
                   </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Camera, Sparkles, Send, MapPin } from "lucide-react";
+import { Camera, Send, MapPin } from "lucide-react";
 import { aiApi, complaintApi } from "../../api";
 import { errMsg } from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -47,7 +47,7 @@ export default function Report() {
 
   return (
     <div className="max-w-3xl">
-      <PageTitle kicker="Report waste" title="One photo is enough" />
+      <PageTitle kicker="Report waste" title="Send a photo" />
       <div className="grid md:grid-cols-2 gap-5">
         <Card className="p-5 space-y-4">
           <label className="block rounded-3xl border-2 border-dashed border-forest-900/20 bg-forest-50/50 p-6 text-center cursor-pointer hover:border-forest-700 transition">
@@ -55,12 +55,12 @@ export default function Report() {
               <span className="flex flex-col items-center gap-3 text-forest-900/60 py-6">
                 <span className="w-16 h-16 rounded-full bg-lime-glow grid place-items-center text-forest-950"><Camera size={30} /></span>
                 <b className="text-forest-900">Take a photo</b>
-                {config.aiEnabled && <span className="text-xs flex items-center gap-1"><Sparkles size={13} /> Sahayak will fill the details</span>}
+                {config.aiEnabled && <span className="text-xs">Type and size get filled from the photo</span>}
               </span>
             )}
             <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pick(e.target.files[0])} />
           </label>
-          {ai && <p className="text-sm text-forest-700 flex items-center gap-2"><Sparkles size={16} className="animate-pulse" /> Looking at your photo…</p>}
+          {ai && <p className="text-sm text-forest-700 flex items-center gap-2">Reading the photo…</p>}
           <Field label="What is it?">
             <div className="flex flex-wrap gap-2">
               {TYPES.map((t) => <button key={t} onClick={() => setF((o) => ({ ...o, wasteType: t }))} className={`px-3 h-9 rounded-full text-sm font-semibold border ${f.wasteType === t ? "bg-forest-900 text-white border-forest-900" : "bg-white border-forest-900/15"}`}>{nice(t)}</button>)}

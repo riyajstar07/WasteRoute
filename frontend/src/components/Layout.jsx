@@ -33,9 +33,7 @@ export function Logo({ light }) {
   return (
     <span className="flex items-center gap-2.5">
       <img src="/logo.svg" alt="" className="w-9 h-9" />
-      <span className={`font-display text-xl font-extrabold ${light ? "text-white" : "text-forest-900"}`}>
-        Waste<span className={light ? "text-lime-glow" : "text-forest-700"}>Route</span>
-      </span>
+      <span className={`text-xl font-semibold ${light ? "text-white" : "text-forest-900"}`}>WasteRoute</span>
     </span>
   );
 }
@@ -59,11 +57,11 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-full lg:flex">
       {/* desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-72 shrink-0 bg-forest-900 route-texture text-white p-5 sticky top-0 h-screen">
+      <aside className="hidden lg:flex flex-col w-72 shrink-0 bg-forest-900 text-white p-5 sticky top-0 h-screen">
         <Link to="/"><Logo light /></Link>
         <div className="mt-8 rounded-3xl bg-white/8 p-4 border border-white/10">
-          <p className="text-xs uppercase tracking-[0.18em] text-lime-glow font-bold">{ROLE_NAME[user.role]}</p>
-          <p className="font-display text-lg font-bold mt-1">{user.name}</p>
+          <p className="text-sm text-white/60">{ROLE_NAME[user.role]}</p>
+          <p className="text-lg font-bold mt-1">{user.name}</p>
           {user.vehicle && <p className="text-sm text-white/70">{user.vehicle.regNumber} · {user.vehicle.capacityTons} t</p>}
           {user.zoneName && <p className="text-sm text-white/70">{user.zoneName}</p>}
         </div>

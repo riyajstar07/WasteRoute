@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Navigation, Timer, X, MapPin, Zap, QrCode } from "lucide-react";
+import { Navigation, Timer, X, MapPin, QrCode } from "lucide-react";
 import { pointApi, driverApi } from "../../api";
 import { errMsg } from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -29,18 +29,18 @@ function ActiveReservation({ r, onCancel }) {
   const pct = Math.round((left / (30 * 60)) * 100);
   return (
     <Card className="overflow-hidden rise">
-      <div className="bg-forest-900 route-texture text-white p-5 sm:p-6 flex flex-wrap items-center gap-5">
+      <div className="bg-forest-900 text-white p-5 sm:p-6 flex flex-wrap items-center gap-5">
         <div className="relative w-24 h-24 shrink-0">
           <svg viewBox="0 0 100 100" className="w-24 h-24 -rotate-90">
             <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.15)" strokeWidth="9" fill="none" />
             <circle cx="50" cy="50" r="44" stroke="#C8F169" strokeWidth="9" fill="none" strokeLinecap="round"
               strokeDasharray={276.5} strokeDashoffset={276.5 * (1 - Math.min(100, pct) / 100)} />
           </svg>
-          <div className="absolute inset-0 grid place-items-center font-display font-bold text-xl">{mmss(left)}</div>
+          <div className="absolute inset-0 grid place-items-center font-bold text-xl">{mmss(left)}</div>
         </div>
         <div className="flex-1 min-w-[200px]">
-          <p className="text-xs uppercase tracking-[0.18em] text-lime-glow font-bold">Space held for you</p>
-          <p className="font-display text-2xl font-bold mt-1">{r.pointName}</p>
+          <p className="text-sm text-white/70">Space held for you</p>
+          <p className="text-2xl font-bold mt-1">{r.pointName}</p>
           <p className="text-white/70 text-sm mt-0.5">{r.loadTons} t reserved · until {fmtClock(r.expiresAt)}</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -109,7 +109,7 @@ export default function DriverHome() {
 
   return (
     <div className="space-y-6">
-      <PageTitle kicker={`${user.vehicle.regNumber} · ${load} t van`} title="Where can I dump?" />
+      <PageTitle kicker={`${user.vehicle.regNumber} · ${load} t van`} title="Find a dumping point" />
       {active && <ActiveReservation r={active} onCancel={cancel} />}
 
       <div className="grid lg:grid-cols-[1.35fr_1fr] gap-6">
@@ -128,7 +128,7 @@ export default function DriverHome() {
               <div className="flex gap-4">
                 <BinMeter percent={selected.fillPercent} colour={selected.colour} size={64} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-display font-bold text-lg leading-tight">{selected.name}</p>
+                  <p className="font-bold text-lg leading-tight">{selected.name}</p>
                   <p className="text-sm text-forest-900/60">{selected.distanceKm} km · {selected.freeSpaceTons} t free of {selected.capacityTons} t</p>
                   {selected.expectedFullAt && <p className="text-sm text-forest-900/60">Full by about {fmtClock(selected.expectedFullAt)}</p>}
                 </div>
@@ -141,7 +141,7 @@ export default function DriverHome() {
           )}
 
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold flex items-center gap-2"><Zap size={20} className="text-lime-deep" /> Best for your {load} t</h2>
+            <h2 className="text-xl font-bold flex items-center gap-2">Best for your {load} t</h2>
           </div>
           {best === null ? null : best.length === 0 ? (
             <Card className="p-2"><Empty icon={MapPin} title="No point with enough space nearby" text="The admin has been alerted. Try again in a few minutes." /></Card>
@@ -150,7 +150,7 @@ export default function DriverHome() {
               <Card key={p.id} className={`p-4 flex items-center gap-4 ${i === 0 ? "ring-2 ring-lime-glow" : ""}`}>
                 <BinMeter percent={p.fillPercent} colour={p.colour} />
                 <div className="flex-1 min-w-0">
-                  {i === 0 && <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-lime-deep">Nearest with space</p>}
+                  {i === 0 && <p className="text-xs text-forest-900/60">Closest</p>}
                   <p className="font-semibold leading-tight truncate">{p.name}</p>
                   <p className="text-sm text-forest-900/60">{p.distanceKm} km · {p.freeSpaceTons} t free</p>
                 </div>

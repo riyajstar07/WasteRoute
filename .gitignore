@@ -8,3 +8,4 @@ frontend/dist/
 .idea/
 .vscode/
 backend/src/main/resources/static/
+*.local

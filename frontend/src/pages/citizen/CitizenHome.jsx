@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Camera, Leaf } from "lucide-react";
+import { Camera } from "lucide-react";
 import { pointApi } from "../../api";
 import { useMyLocation } from "../../hooks/useMyLocation";
 import PointMap from "../../components/PointMap";
@@ -15,10 +15,10 @@ export default function CitizenHome() {
   return (
     <div className="space-y-6">
       <Card className="overflow-hidden">
-        <div className="bg-forest-900 route-texture text-white p-6 sm:p-8 flex flex-wrap items-center gap-6 justify-between">
+        <div className="bg-forest-900 text-white p-6 sm:p-8 flex flex-wrap items-center gap-6 justify-between">
           <div className="max-w-md">
-            <p className="text-xs uppercase tracking-[0.18em] text-lime-glow font-bold flex items-center gap-1.5"><Leaf size={14} /> Keep your street clean</p>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold mt-2">Saw waste on the road?</h1>
+            
+            <h1 className="text-3xl sm:text-4xl font-bold mt-2">Waste dumped on your street?</h1>
             <p className="text-white/70 mt-2">Take one photo. We send it to the nearest van and tell you when it's cleaned.</p>
           </div>
           <Link to="/citizen/report"><Button variant="lime" size="lg"><Camera size={22} /> Report waste</Button></Link>

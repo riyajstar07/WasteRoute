@@ -1,18 +1,23 @@
-# WasteRoute — smart dumping-point locator
+# WasteRoute
 
-Waste vans see which collection point has space **before** they drive there, reserve that space for 30 minutes,
-and check in with a QR code. Points that fill up call the clearing truck on their own, and the admin is alerted
-if a point stays full too long. Citizens can report roadside waste with one photo. **Sahayak** (Hindi voice + chat
-helper) makes the app usable for people who don't read much.
+A web app for municipal waste vans. Before a driver goes to a collection point, the app shows how full each
+point is, so they don't drive to one that has no room. A driver can hold space at a point for 30 minutes and
+records the dump by scanning the QR code on the point's board. When a point is 80% full, the clearing truck for
+that zone is notified. If it stays full for 4 hours, the admin is notified too.
 
-**Live demo:** https://waste-route.vercel.app  (API: https://wasteroute-api.onrender.com — free plan, the first request after 15 idle minutes takes ~1 minute)
+Citizens can report waste dumped on the road by sending a photo. There is also a small Hindi helper (Sahayak)
+that drivers can talk to, because many of them find typing hard.
 
-**Stack:** React 19 + Vite + Tailwind · Spring Boot 4 (Java 21+) · MySQL 8 · Leaflet maps · Claude AI (optional)
+Live site: https://waste-route.vercel.app
+API: https://wasteroute-api.onrender.com (free plan, so the first request after 15 idle minutes takes about a minute)
+
+Built with React, Spring Boot and MySQL. Maps use Leaflet with OpenStreetMap. Claude is used for the AI parts,
+but it is optional and the app works without it.
 
 ```
 WasteRoute/
-├── backend/    Spring Boot API  (controller → service → repository → MySQL)
-└── frontend/   React app       (driver, truck, citizen and admin screens)
+├── backend/    Spring Boot API (controller, service, repository, MySQL)
+└── frontend/   React app (driver, truck, citizen and admin screens)
 ```
 
 ---
@@ -23,7 +28,7 @@ You need **Java 21 or newer**, **Node 20+**, and **MySQL 8**.
 
 ### a) Database
 MySQL creates the database by itself the first time (`createDatabaseIfNotExist=true`).
-Only give the app a user that can create it — or create it once yourself:
+The MySQL user needs permission to create it. You can also create it yourself:
 
 ```sql
 CREATE DATABASE wasteroute_db;
@@ -95,7 +100,7 @@ Point A starts 100 % full and red for 5 hours, so the escalation alert shows up 
 
 1. **Driver** → *Find space*: map pins show fill %. Tap **Reserve** on the best point → 30:00 countdown.
 2. **Check in** → choose *Demo: stand at a point…* (or scan the QR with the camera) → **Done, I've unloaded**.
-3. Press the **mic** and say *"खाली जगह बताओ"* or *"रिज़र्व करो"* — Sahayak answers out loud in Hindi.
+3. Press the **mic** and say *"खाली जगह बताओ"* or *"रिज़र्व करो"*. Sahayak answers out loud in Hindi.
 4. Unload at a point until it passes 80 % → **Truck** gets an alert → *Mark cleared* with a photo.
 5. **Citizen** → *Report* → photo + type → admin assigns a van → citizen sees *Cleaned*.
 6. **Admin** → live overview, Hindi summary, 14-day chart, busiest points, CSV export, print QR labels,
@@ -146,7 +151,7 @@ Main endpoints: `POST /auth/login`, `GET /points`, `GET /points/nearest-availabl
 | `DB_USERNAME` / `DB_PASSWORD` | `root` / empty | MySQL login |
 | `JWT_SECRET` | a dev value | **Set your own long random value** for anything beyond local demo |
 | `FRONTEND_ORIGIN` | localhost:5173 + LAN | Allowed CORS origins |
-| `ANTHROPIC_API_KEY` | — | Optional AI (or `ant auth login`) |
+| `ANTHROPIC_API_KEY` | not set | Optional AI (or `ant auth login`) |
 | `AI_MODEL` | `claude-opus-5-5` | Claude model |
 | `DEMO_LAT` / `DEMO_LNG` | Lucknow | Map centre and demo data location |
 | `ESCALATION_MINUTES` | 240 | Escalation time |

@@ -55,7 +55,7 @@ export function Modal({ open, onClose, title, children, wide }) {
       <div onClick={(e) => e.stopPropagation()}
         className={`rise bg-paper w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6`}>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display text-xl font-bold">{title}</h3>
+          <h3 className="text-xl font-bold">{title}</h3>
           <button onClick={onClose} className="w-10 h-10 grid place-items-center rounded-full bg-white border border-forest-900/10" aria-label="Close"><X size={18} /></button>
         </div>
         {children}
@@ -84,7 +84,7 @@ export function Empty({ icon: I, title, text }) {
   return (
     <div className="text-center py-10 px-4">
       {I && <div className="mx-auto w-14 h-14 rounded-2xl bg-forest-50 grid place-items-center text-forest-700 mb-3"><I size={26} /></div>}
-      <p className="font-display font-bold text-lg">{title}</p>
+      <p className="font-bold text-lg">{title}</p>
       {text && <p className="text-sm text-forest-900/60 mt-1">{text}</p>}
     </div>
   );
@@ -94,8 +94,8 @@ export function PageTitle({ kicker, title, children }) {
   return (
     <div className="flex items-end justify-between gap-3 mb-5">
       <div>
-        {kicker && <p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-700">{kicker}</p>}
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-tight">{title}</h1>
+        {kicker && <p className="text-sm text-forest-900/60">{kicker}</p>}
+        <h1 className="text-3xl sm:text-4xl font-bold leading-tight">{title}</h1>
       </div>
       {children}
     </div>
