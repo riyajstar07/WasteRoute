@@ -5,6 +5,8 @@ and check in with a QR code. Points that fill up call the clearing truck on thei
 if a point stays full too long. Citizens can report roadside waste with one photo. **Sahayak** (Hindi voice + chat
 helper) makes the app usable for people who don't read much.
 
+**Live demo:** https://waste-route.vercel.app  (API: https://wasteroute-api.onrender.com — free plan, the first request after 15 idle minutes takes ~1 minute)
+
 **Stack:** React 19 + Vite + Tailwind · Spring Boot 4 (Java 21+) · MySQL 8 · Leaflet maps · Claude AI (optional)
 
 ```
