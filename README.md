@@ -14,6 +14,24 @@ API: https://wasteroute-api.onrender.com (free plan, so the first request after 
 Built with React, Spring Boot and MySQL. Maps use Leaflet with OpenStreetMap. Claude is used for the AI parts,
 but it is optional and the app works without it.
 
+## Screens
+
+| Login | Admin dashboard |
+|---|---|
+| ![Login page](docs/screens/login.jpg) | ![Admin dashboard](docs/screens/admin.jpg) |
+
+| Driver: find a point | Citizen: report waste |
+|---|---|
+| <img src="docs/screens/driver.jpg" alt="Driver map" width="300"> | <img src="docs/screens/citizen-report.jpg" alt="Citizen report form" width="300"> |
+
+## How it works
+
+![How the parts connect](docs/img/architecture.svg)
+
+![A driver's trip, step by step](docs/img/driver-flow.svg)
+
+![What happens to a citizen's report](docs/img/complaint-flow.svg)
+
 ```
 WasteRoute/
 ├── backend/    Spring Boot API (controller, service, repository, MySQL)

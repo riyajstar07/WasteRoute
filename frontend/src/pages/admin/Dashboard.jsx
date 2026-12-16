@@ -108,12 +108,12 @@ export default function Dashboard() {
         <div className="h-72">
           <ResponsiveContainer>
             <BarChart data={daily} margin={{ left: -18 }}>
-              <CartesianGrid vertical={false} stroke="#0E3B2E14" />
+              <CartesianGrid vertical={false} stroke="#1F4D3A14" />
               <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={12} />
               <YAxis tickLine={false} axisLine={false} fontSize={12} />
-              <Tooltip cursor={{ fill: "#C8F16933" }} contentStyle={{ borderRadius: 16, border: "1px solid #0E3B2E1a" }} formatter={(v, n) => [n === "tons" ? `${v} t` : v, n === "tons" ? "Collected" : "Clearings"]} />
-              <Bar dataKey="tons" fill="#14503F" radius={[8, 8, 0, 0]} />
-              <Bar dataKey="clearings" fill="#9CCB2E" radius={[8, 8, 0, 0]} />
+              <Tooltip cursor={{ fill: "#E3A63B33" }} contentStyle={{ borderRadius: 16, border: "1px solid #1F4D3A1a" }} formatter={(v, n) => [n === "tons" ? `${v} t` : v, n === "tons" ? "Collected" : "Clearings"]} />
+              <Bar dataKey="tons" fill="#285E48" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="clearings" fill="#E3A63B" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

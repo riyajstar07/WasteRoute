@@ -5,8 +5,8 @@ export const colourLabel = { GREEN: "Space available", YELLOW: "Filling up", RED
 
 export function Button({ variant = "primary", size = "md", className = "", loading, children, ...p }) {
   const v = {
-    primary: "bg-forest-900 text-white hover:bg-forest-800 shadow-[0_6px_0_#072219] active:translate-y-[3px] active:shadow-[0_3px_0_#072219]",
-    lime: "bg-lime-glow text-forest-950 hover:brightness-95 shadow-[0_6px_0_#7DA51F] active:translate-y-[3px] active:shadow-[0_3px_0_#7DA51F]",
+    primary: "bg-forest-900 text-white hover:bg-forest-800 shadow-[0_6px_0_#13281F] active:translate-y-[3px] active:shadow-[0_3px_0_#13281F]",
+    lime: "bg-lime-glow text-forest-950 hover:brightness-95 shadow-[0_6px_0_#B97E1C] active:translate-y-[3px] active:shadow-[0_3px_0_#B97E1C]",
     ghost: "bg-white text-forest-900 border border-forest-900/15 hover:bg-forest-50",
     danger: "bg-fill-red text-white hover:brightness-95",
   }[variant];
@@ -21,7 +21,7 @@ export function Button({ variant = "primary", size = "md", className = "", loadi
 }
 
 export function Card({ className = "", children, ...p }) {
-  return <div {...p} className={`bg-white rounded-3xl border border-forest-900/8 shadow-[0_1px_0_rgba(14,59,46,.06),0_10px_30px_-18px_rgba(14,59,46,.35)] ${className}`}>{children}</div>;
+  return <div {...p} className={`bg-white rounded-3xl border border-forest-900/8 shadow-[0_1px_0_rgba(31,77,58,.06),0_10px_30px_-18px_rgba(31,77,58,.35)] ${className}`}>{children}</div>;
 }
 
 export function Badge({ colour, children }) {

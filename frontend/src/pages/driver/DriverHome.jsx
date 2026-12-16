@@ -33,7 +33,7 @@ function ActiveReservation({ r, onCancel }) {
         <div className="relative w-24 h-24 shrink-0">
           <svg viewBox="0 0 100 100" className="w-24 h-24 -rotate-90">
             <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.15)" strokeWidth="9" fill="none" />
-            <circle cx="50" cy="50" r="44" stroke="#C8F169" strokeWidth="9" fill="none" strokeLinecap="round"
+            <circle cx="50" cy="50" r="44" stroke="#E3A63B" strokeWidth="9" fill="none" strokeLinecap="round"
               strokeDasharray={276.5} strokeDashoffset={276.5 * (1 - Math.min(100, pct) / 100)} />
           </svg>
           <div className="absolute inset-0 grid place-items-center font-bold text-xl">{mmss(left)}</div>
