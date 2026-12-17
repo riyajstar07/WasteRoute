@@ -36,4 +36,11 @@ public class ComplaintController {
     @GetMapping("/assigned")
     @PreAuthorize("hasAnyRole('DRIVER','TRUCK')")
     public List<ComplaintView> assigned(@AuthenticationPrincipal AuthUser au) { return complaints.assignedToMe(au); }
+
+    @PostMapping(value = "/{id}/resolve", consumes = "multipart/form-data")
+    @PreAuthorize("hasAnyRole('DRIVER','TRUCK')")
+    public ComplaintView resolve(@AuthenticationPrincipal AuthUser au, @PathVariable Long id,
+                                 @RequestParam(required = false) MultipartFile photo) {
+        return complaints.resolveByVehicle(au, id, photo);
+    }
 }

@@ -29,6 +29,11 @@ export default function MyReports() {
                   <p className="text-sm text-forest-900/60 truncate">{c.description || c.wasteType || "Waste report"}</p>
                   <p className="text-xs text-forest-900/50">{fmtTime(c.createdAt)}{c.assignedVehicle ? ` · ${c.assignedVehicle}` : ""}</p>
                   <div className="flex gap-1.5 mt-2.5">{[1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= s.step ? "bg-fill-green" : "bg-forest-900/10"}`} />)}</div>
+                  {c.cleanedPhotoUrl && (
+                    <a href={photoUrl(c.cleanedPhotoUrl)} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-2 text-sm text-forest-700">
+                      <img src={photoUrl(c.cleanedPhotoUrl)} alt="" className="w-12 h-12 rounded-xl object-cover" /> Photo after cleaning
+                    </a>
+                  )}
                 </div>
               </Card>
             );

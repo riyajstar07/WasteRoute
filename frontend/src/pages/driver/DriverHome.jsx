@@ -8,6 +8,7 @@ import { useMyLocation } from "../../hooks/useMyLocation";
 import { useToast } from "../../components/Toast";
 import PointMap from "../../components/PointMap";
 import LocationBar from "../../components/LocationBar";
+import AssignedComplaints from "../../components/AssignedComplaints";
 import { Badge, BinMeter, Button, Card, Empty, PageTitle, colourLabel, fmtClock } from "../../components/ui";
 import { speak } from "../../components/Sahayak";
 
@@ -163,6 +164,7 @@ export default function DriverHome() {
           <p className="text-xs text-forest-900/50">Points that are full or can't fit your load are hidden from this list. Reserving holds the space for {config.holdMinutes} minutes.</p>
         </div>
       </div>
+      <AssignedComplaints fetcher={driverApi.assigned} />
     </div>
   );
 }

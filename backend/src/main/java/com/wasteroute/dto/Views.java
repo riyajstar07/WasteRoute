@@ -65,13 +65,14 @@ public final class Views {
 
     public record ComplaintView(Long id, Long userId, String userName, double latitude, double longitude, String photoUrl,
                                 String description, String wasteType, String size, Enums.ComplaintStatus status,
-                                Long assignedVehicleId, String assignedVehicle, LocalDateTime createdAt, LocalDateTime resolvedAt) {
+                                Long assignedVehicleId, String assignedVehicle, LocalDateTime createdAt, LocalDateTime resolvedAt,
+                                String cleanedPhotoUrl) {
         public static ComplaintView of(Complaint c) {
             return new ComplaintView(c.getId(), c.getUser().getId(), c.getUser().getName(), c.getLatitude(), c.getLongitude(),
                     c.getPhotoUrl(), c.getDescription(), c.getWasteType(), c.getSize(), c.getStatus(),
                     c.getAssignedVehicle() == null ? null : c.getAssignedVehicle().getId(),
                     c.getAssignedVehicle() == null ? null : c.getAssignedVehicle().getRegNumber(),
-                    c.getCreatedAt(), c.getResolvedAt());
+                    c.getCreatedAt(), c.getResolvedAt(), c.getCleanedPhotoUrl());
         }
     }
 

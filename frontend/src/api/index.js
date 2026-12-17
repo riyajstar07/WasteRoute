@@ -47,6 +47,11 @@ export const complaintApi = {
     return d(api.post("/complaints", f));
   },
   mine: () => d(api.get("/complaints/my")),
+  resolve: (id, photo) => {
+    const f = new FormData();
+    f.append("photo", photo);
+    return d(api.post(`/complaints/${id}/resolve`, f));
+  },
 };
 
 export const aiApi = {

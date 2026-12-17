@@ -28,6 +28,11 @@ public class Complaint {
     private LocalDateTime createdAt = LocalDateTime.now();
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
+    @Column(name = "cleaned_photo_url", length = 300)
+    private String cleanedPhotoUrl;
+
+    public String getCleanedPhotoUrl() { return cleanedPhotoUrl; }
+    public void setCleanedPhotoUrl(String cleanedPhotoUrl) { this.cleanedPhotoUrl = cleanedPhotoUrl; }
 
     public Long getId() { return id; }
     public User getUser() { return user; }

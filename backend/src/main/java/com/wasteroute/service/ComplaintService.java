@@ -67,6 +67,28 @@ public class ComplaintService {
                 .orElse(List.of());
     }
 
+    /** The driver or truck the report was assigned to marks it cleaned, with a photo of the clean spot as proof. */
+    @Transactional
+    public ComplaintView resolveByVehicle(AuthUser au, Long id, MultipartFile photo) {
+        Vehicle mine = vehicles.findFirstByDriverIdAndActiveTrue(au.id())
+                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "NO_VEHICLE", "No vehicle is assigned to you"));
+        Complaint c = complaints.findById(id).orElseThrow(() -> ApiException.notFound("Complaint"));
+        if (c.getAssignedVehicle() == null || !c.getAssignedVehicle().getId().equals(mine.getId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "NOT_ASSIGNED_TO_YOU", "This report is not assigned to your vehicle");
+        }
+        if (c.getStatus() == Enums.ComplaintStatus.RESOLVED) {
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_RESOLVED", "This report is already marked cleaned");
+        }
+        c.setCleanedPhotoUrl(storage.save(photo));
+        c.setStatus(Enums.ComplaintStatus.RESOLVED);
+        c.setResolvedAt(LocalDateTime.now());
+        alerts.notify(c.getUser(), Enums.NotificationType.INFO,
+                "Your report #" + c.getId() + " has been cleaned by vehicle " + mine.getRegNumber() + ". Thank you!");
+        alerts.notifyAdmins(Enums.NotificationType.INFO,
+                "Report #" + c.getId() + " marked cleaned by " + mine.getRegNumber() + " (photo attached)");
+        return ComplaintView.of(c);
+    }
+
     @Transactional(readOnly = true)
     public List<ComplaintView> all(Enums.ComplaintStatus status) {
         var list = status == null ? complaints.findAllByOrderByCreatedAtDesc() : complaints.findByStatusOrderByCreatedAtDesc(status);

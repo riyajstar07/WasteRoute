@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class,
             HttpMessageNotReadableException.class, IllegalArgumentException.class,
-            MissingServletRequestPartException.class})
+            MissingServletRequestPartException.class, org.springframework.web.HttpMediaTypeNotSupportedException.class})
     public ResponseEntity<Map<String, Object>> badRequest(Exception e, HttpServletRequest req) {
         return body(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Invalid request: " + e.getMessage(), null, null, req);
     }
