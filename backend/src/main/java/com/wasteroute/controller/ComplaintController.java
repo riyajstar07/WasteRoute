@@ -1,8 +1,10 @@
 package com.wasteroute.controller;
 
+import com.wasteroute.dto.Requests;
 import com.wasteroute.dto.Views.ComplaintView;
 import com.wasteroute.security.AuthUser;
 import com.wasteroute.service.ComplaintService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,6 +34,12 @@ public class ComplaintController {
     @GetMapping("/my")
     @PreAuthorize("hasRole('CITIZEN')")
     public List<ComplaintView> mine(@AuthenticationPrincipal AuthUser au) { return complaints.mine(au); }
+
+    @PostMapping("/{id}/rate")
+    @PreAuthorize("hasRole('CITIZEN')")
+    public ComplaintView rate(@AuthenticationPrincipal AuthUser au, @PathVariable Long id, @Valid @RequestBody Requests.Rate r) {
+        return complaints.rate(au, id, r.stars());
+    }
 
     @GetMapping("/assigned")
     @PreAuthorize("hasAnyRole('DRIVER','TRUCK')")

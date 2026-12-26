@@ -25,15 +25,18 @@ public class ClearingService {
     private final CurrentUserService current;
     private final StorageService storage;
     private final AppProperties props;
+    private final RewardService rewards;
 
     public ClearingService(DumpPointRepository points, ClearingRepository clearings, PointService pointService,
-                           CurrentUserService current, StorageService storage, AppProperties props) {
+                           CurrentUserService current, StorageService storage, AppProperties props,
+                           RewardService rewards) {
         this.points = points;
         this.clearings = clearings;
         this.pointService = pointService;
         this.current = current;
         this.storage = storage;
         this.props = props;
+        this.rewards = rewards;
     }
 
     /** Yellow and red points in the truck's zone: red first, then nearest. */
@@ -81,14 +84,15 @@ public class ClearingService {
         p.setExpectedFullAt(null);
         double fill = p.fillPercent();
         return new ClearingView(c.getId(), p.getId(), p.getName(), GeoUtil.round2(amount), GeoUtil.round2(p.getCurrentLoadTons()),
-                pointService.colour(fill), photoUrl, c.getClearedAt());
+                pointService.colour(fill), photoUrl, c.getClearedAt(),
+                rewards.forClearing(c, fill >= props.redMin()));
     }
 
     @Transactional(readOnly = true)
     public List<ClearingView> mine(AuthUser au) {
         return clearings.findByClearedByIdOrderByClearedAtDesc(au.id()).stream()
                 .map(c -> new ClearingView(c.getId(), c.getPoint().getId(), c.getPoint().getName(), c.getClearedTons(), 0,
-                        null, c.getPhotoUrl(), c.getClearedAt()))
+                        null, c.getPhotoUrl(), c.getClearedAt(), 0))
                 .toList();
     }
 }

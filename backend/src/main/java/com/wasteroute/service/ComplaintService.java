@@ -25,14 +25,16 @@ public class ComplaintService {
     private final CurrentUserService current;
     private final StorageService storage;
     private final AlertService alerts;
+    private final RewardService rewards;
 
     public ComplaintService(ComplaintRepository complaints, VehicleRepository vehicles, CurrentUserService current,
-                            StorageService storage, AlertService alerts) {
+                            StorageService storage, AlertService alerts, RewardService rewards) {
         this.complaints = complaints;
         this.vehicles = vehicles;
         this.current = current;
         this.storage = storage;
         this.alerts = alerts;
+        this.rewards = rewards;
     }
 
     @Transactional
@@ -72,20 +74,60 @@ public class ComplaintService {
     public ComplaintView resolveByVehicle(AuthUser au, Long id, MultipartFile photo) {
         Vehicle mine = vehicles.findFirstByDriverIdAndActiveTrue(au.id())
                 .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "NO_VEHICLE", "No vehicle is assigned to you"));
-        Complaint c = complaints.findById(id).orElseThrow(() -> ApiException.notFound("Complaint"));
+        Complaint c = complaints.lockById(id).orElseThrow(() -> ApiException.notFound("Complaint"));
         if (c.getAssignedVehicle() == null || !c.getAssignedVehicle().getId().equals(mine.getId())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "NOT_ASSIGNED_TO_YOU", "This report is not assigned to your vehicle");
         }
         if (c.getStatus() == Enums.ComplaintStatus.RESOLVED) {
-            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_RESOLVED", "This report is already marked cleaned");
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_RESOLVED", "This report is already closed");
         }
         c.setCleanedPhotoUrl(storage.save(photo));
         c.setStatus(Enums.ComplaintStatus.RESOLVED);
         c.setResolvedAt(LocalDateTime.now());
+        c.setCleanedBy(mine.getDriver());
+        rewards.forCleaning(c);
+        rewards.forReport(c);
         alerts.notify(c.getUser(), Enums.NotificationType.INFO,
-                "Your report #" + c.getId() + " has been cleaned by vehicle " + mine.getRegNumber() + ". Thank you!");
+                "Your report #" + c.getId() + " has been cleaned by vehicle " + mine.getRegNumber() + ". " + pointsText(c));
         alerts.notifyAdmins(Enums.NotificationType.INFO,
                 "Report #" + c.getId() + " marked cleaned by " + mine.getRegNumber() + " (photo attached)");
+        return ComplaintView.of(c);
+    }
+
+    private static String pointsText(Complaint c) {
+        return c.getCitizenPoints() != null && c.getCitizenPoints() > 0 ? "You got " + c.getCitizenPoints() + " points." : "Thank you!";
+    }
+
+    /** The citizen gives the van 1 to 5 stars, once, after the spot is cleaned. */
+    @Transactional
+    public ComplaintView rate(AuthUser au, Long id, int stars) {
+        Complaint c = complaints.lockById(id).orElseThrow(() -> ApiException.notFound("Complaint"));
+        if (!c.getUser().getId().equals(au.id())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "NOT_YOUR_REPORT", "This is not your report");
+        }
+        if (c.getCleanedBy() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "NOT_CLEANED_YET", "You can give stars after a vehicle cleans the spot");
+        }
+        if (c.getStars() != null) throw new ApiException(HttpStatus.CONFLICT, "ALREADY_RATED", "You already gave stars for this report");
+        c.setStars(stars);
+        alerts.notify(c.getCleanedBy(), Enums.NotificationType.INFO, "You got " + stars + " of 5 stars for cleaning report #" + id);
+        return ComplaintView.of(c);
+    }
+
+    /** The admin closes a report that was not real. Three of these pause the citizen's points. */
+    @Transactional
+    public ComplaintView reject(Long id) {
+        Complaint c = complaints.lockById(id).orElseThrow(() -> ApiException.notFound("Complaint"));
+        if (c.getStatus() == Enums.ComplaintStatus.RESOLVED) {
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_RESOLVED", "This report is already closed");
+        }
+        c.setStatus(Enums.ComplaintStatus.RESOLVED);
+        c.setResolvedAt(LocalDateTime.now());
+        c.setRejectedAt(LocalDateTime.now());
+        c.setCitizenPoints(0);
+        c.setPointsNote("The admin could not confirm this report");
+        alerts.notify(c.getUser(), Enums.NotificationType.INFO, "Your report #" + id
+                + " was closed because it could not be confirmed. After " + RewardService.FAKE_LIMIT + " such reports you stop getting points.");
         return ComplaintView.of(c);
     }
 
@@ -97,7 +139,10 @@ public class ComplaintService {
 
     @Transactional
     public ComplaintView update(Long id, Requests.ComplaintUpdate req) {
-        Complaint c = complaints.findById(id).orElseThrow(() -> ApiException.notFound("Complaint"));
+        Complaint c = complaints.lockById(id).orElseThrow(() -> ApiException.notFound("Complaint"));
+        if (c.getRejectedAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_RESOLVED", "This report is already closed");
+        }
         if (req.assignedVehicleId() != null) {
             Vehicle v = vehicles.findById(req.assignedVehicleId()).orElseThrow(() -> ApiException.notFound("Vehicle"));
             c.setAssignedVehicle(v);
@@ -110,7 +155,10 @@ public class ComplaintService {
             c.setStatus(req.status());
             if (req.status() == Enums.ComplaintStatus.RESOLVED) {
                 c.setResolvedAt(LocalDateTime.now());
-                alerts.notify(c.getUser(), Enums.NotificationType.INFO, "Your report #" + c.getId() + " is resolved. Thank you!");
+                // closed by the admin: the vehicle gets no points because it gave no photo, but it can still get stars
+                if (c.getAssignedVehicle() != null) c.setCleanedBy(c.getAssignedVehicle().getDriver());
+                rewards.forReport(c);
+                alerts.notify(c.getUser(), Enums.NotificationType.INFO, "Your report #" + c.getId() + " is resolved. " + pointsText(c));
             }
         }
         return ComplaintView.of(c);

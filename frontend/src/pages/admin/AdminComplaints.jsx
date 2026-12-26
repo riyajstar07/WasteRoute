@@ -1,21 +1,26 @@
 import { useEffect, useState } from "react";
-import { Inbox, CheckCircle2, MapPin } from "lucide-react";
+import { Inbox, CheckCircle2, MapPin, Ban } from "lucide-react";
 import { adminApi } from "../../api";
 import { errMsg, photoUrl } from "../../api/axios";
 import { useToast } from "../../components/Toast";
-import { Button, Card, Empty, PageTitle, Spinner, fmtTime, inputCls } from "../../components/ui";
-import { STATUS } from "../citizen/MyReports";
+import { Button, Card, Empty, Modal, PageTitle, Spinner, fmtTime, inputCls } from "../../components/ui";
+import { statusOf } from "../citizen/MyReports";
 
 export default function AdminComplaints() {
   const toast = useToast();
   const [filter, setFilter] = useState("");
   const [items, setItems] = useState(null);
   const [vehicles, setVehicles] = useState([]);
+  const [fake, setFake] = useState(null);
   const load = () => adminApi.complaints(filter || undefined).then(setItems);
   useEffect(() => { load(); }, [filter]); // eslint-disable-line
   useEffect(() => { adminApi.vehicles().then((v) => setVehicles(v.filter((x) => x.active))); }, []);
 
   const update = async (id, body, ok) => { try { await adminApi.updateComplaint(id, body); toast(ok); load(); } catch (e) { toast(errMsg(e), "error"); } };
+
+  const reject = async () => {
+    try { await adminApi.rejectComplaint(fake.id); toast("Report closed as fake"); load(); } catch (e) { toast(errMsg(e), "error"); } finally { setFake(null); }
+  };
 
   return (
     <div className="space-y-5">
@@ -28,7 +33,7 @@ export default function AdminComplaints() {
       {items === null ? <Spinner /> : items.length === 0 ? <Card><Empty icon={Inbox} title="No complaints here" /></Card> : (
         <div className="grid md:grid-cols-2 gap-4">
           {items.map((c) => {
-            const s = STATUS[c.status];
+            const s = statusOf(c);
             return (
               <Card key={c.id} className="p-4 flex gap-4">
                 <a href={photoUrl(c.photoUrl)} target="_blank" rel="noreferrer"><img src={photoUrl(c.photoUrl)} alt="" className="w-28 h-28 rounded-2xl object-cover bg-forest-50" /></a>
@@ -43,7 +48,8 @@ export default function AdminComplaints() {
                         <option value="">Assign vehicle…</option>
                         {vehicles.map((v) => <option key={v.id} value={v.id}>{v.regNumber} ({v.type.toLowerCase()})</option>)}
                       </select>
-                      <Button size="sm" variant="lime" onClick={() => update(c.id, { status: "RESOLVED" }, "Marked cleaned")}><CheckCircle2 size={16} /></Button>
+                      <Button size="sm" variant="lime" onClick={() => update(c.id, { status: "RESOLVED" }, "Marked cleaned")} aria-label="Mark cleaned" title="Mark cleaned"><CheckCircle2 size={16} /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFake(c)} aria-label="Close as fake" title="Close as fake"><Ban size={16} /></Button>
                     </div>
                   )}
                 </div>
@@ -52,6 +58,10 @@ export default function AdminComplaints() {
           })}
         </div>
       )}
+      <Modal open={!!fake} onClose={() => setFake(null)} title={`Close report #${fake?.id ?? ""} as fake?`}>
+        <p>{fake?.userName} gets no points for it. After 3 fake reports their points stop. You cannot undo this.</p>
+        <Button variant="danger" className="w-full mt-5" onClick={reject}>Close as fake</Button>
+      </Modal>
     </div>
   );
 }

@@ -32,17 +32,19 @@ public class DataSeeder implements CommandLineRunner {
     private final DumpPointRepository points;
     private final DumpLogRepository logs;
     private final ClearingRepository clearings;
+    private final CouponRepository coupons;
     private final PasswordEncoder encoder;
     private final AppProperties props;
 
     public DataSeeder(UserRepository users, ZoneRepository zones, VehicleRepository vehicles, DumpPointRepository points,
-                      DumpLogRepository logs, ClearingRepository clearings, PasswordEncoder encoder, AppProperties props) {
+                      DumpLogRepository logs, ClearingRepository clearings, CouponRepository coupons, PasswordEncoder encoder, AppProperties props) {
         this.users = users;
         this.zones = zones;
         this.vehicles = vehicles;
         this.points = points;
         this.logs = logs;
         this.clearings = clearings;
+        this.coupons = coupons;
         this.encoder = encoder;
         this.props = props;
     }
@@ -50,6 +52,13 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        if (coupons.count() == 0) {
+            // example offers, not real shops; the admin replaces them on the Rewards page
+            coupons.save(new Coupon("Demo Tea Stall", "One free chai", 20, 50));
+            coupons.save(new Coupon("Demo Grocery Store", "10% off up to Rs 50", 50, 50));
+            coupons.save(new Coupon("Demo College NGO", "Volunteer certificate", 60, 100));
+            coupons.save(new Coupon("Demo Mobile Shop", "Rs 30 off on a recharge", 100, 20));
+        }
         if (users.count() > 0) return;
         Zone north = zones.save(new Zone("North Zone"));
         Zone south = zones.save(new Zone("South Zone"));

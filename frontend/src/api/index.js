@@ -47,11 +47,19 @@ export const complaintApi = {
     return d(api.post("/complaints", f));
   },
   mine: () => d(api.get("/complaints/my")),
+  rate: (id, stars) => d(api.post(`/complaints/${id}/rate`, { stars })),
   resolve: (id, photo) => {
     const f = new FormData();
     f.append("photo", photo);
     return d(api.post(`/complaints/${id}/resolve`, f));
   },
+};
+
+export const rewardApi = {
+  wallet: () => d(api.get("/rewards/me")),
+  coupons: () => d(api.get("/rewards/coupons")),
+  claim: (id) => d(api.post(`/rewards/coupons/${id}/claim`)),
+  leaderboard: (role) => d(api.get("/rewards/leaderboard", { params: { role } })),
 };
 
 export const aiApi = {
@@ -87,6 +95,12 @@ export const adminApi = {
   userStatus: (id, status) => d(api.patch(`/admin/users/${id}/status`, { status })),
   complaints: (status) => d(api.get("/admin/complaints", { params: { status } })),
   updateComplaint: (id, b) => d(api.patch(`/admin/complaints/${id}`, b)),
+  rejectComplaint: (id) => d(api.post(`/admin/complaints/${id}/reject`)),
+  coupons: () => d(api.get("/admin/coupons")),
+  createCoupon: (b) => d(api.post("/admin/coupons", b)),
+  updateCoupon: (id, b) => d(api.patch(`/admin/coupons/${id}`, b)),
+  couponClaims: () => d(api.get("/admin/coupon-claims")),
+  useCoupon: (code) => d(api.post("/admin/coupon-claims/use", { code })),
   dumps: () => d(api.get("/admin/dumps")),
   summary: () => d(api.get("/dashboard/summary")),
   daily: (days = 14) => d(api.get("/dashboard/daily-waste", { params: { days } })),

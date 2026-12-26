@@ -24,6 +24,10 @@ but it is optional and the app works without it.
 |---|---|
 | <img src="docs/screens/driver.jpg" alt="Driver map" width="300"> | <img src="docs/screens/citizen-report.jpg" alt="Citizen report form" width="300"> |
 
+**Rewards page** (points, shop coupons and leaderboard)
+
+![Rewards page](docs/screens/rewards.jpg)
+
 ## How it works
 
 ![How the parts connect](docs/img/architecture.svg)
@@ -144,6 +148,28 @@ Two vans can't grab the last space at the same time: reserve, check-in and clear
 
 ---
 
+### Points and coupons (`RewardService.java`)
+
+No cash is involved. People earn points for checked work and spend them on coupons from local shops.
+A shop gives a small offer and gets its name shown in the app. Admins earn no points because they approve the work.
+
+| Who | Points | When |
+|---|---|---|
+| Citizen | 10 | their report is cleaned (at most 3 reports a day) |
+| Van driver | 5 | check-in with QR and GPS (at most 8 a day) |
+| Van driver, truck team | 25 | they clean a citizen report and add a photo |
+| Truck team | 30 | they clear a red point within 2 hours |
+
+Rules against cheating:
+- The same work is never paid twice (each entry has a unique key in the database).
+- A second report within 50 m of an open or recent one gets no points.
+- The admin can close a report as fake. After 3 fake reports the citizen gets no more points.
+- The admin gets an alert when the same driver cleans 5 reports from the same citizen in 7 days.
+
+After cleaning, the citizen gives the vehicle 1 to 5 stars. The leaderboard shows points earned this month.
+A coupon code works once, for 30 days; the admin enters it on the Rewards page when a shop asks.
+The four coupons added on the first start are **examples, not real shops**. Hide them and add real ones from the admin's Rewards page.
+
 ## 5. Backend structure (`com.wasteroute`)
 
 | Package | What's in it |
@@ -158,7 +184,8 @@ Two vans can't grab the last space at the same time: reserve, check-in and clear
 | `exception` | One JSON error format: `{success, message, errorCode, fieldErrors, alternatives}` |
 
 Main endpoints: `POST /auth/login`, `GET /points`, `GET /points/nearest-available`, `POST /reservations`,
-`POST /dumps`, `GET /truck/pending-points`, `POST /points/{id}/clear`, `POST /complaints`, `POST /ai/command`,
+`POST /dumps`, `GET /truck/pending-points`, `POST /points/{id}/clear`, `POST /complaints`, `POST /complaints/{id}/rate`,
+`GET /rewards/me`, `POST /rewards/coupons/{id}/claim`, `GET /rewards/leaderboard?role=`, `POST /ai/command`,
 `POST /ai/chat`, `GET /dashboard/summary`, `GET /reports/export`, plus `/admin/*` CRUD.
 
 ## 6. Environment variables

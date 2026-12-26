@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { Bell, LogOut, Map, QrCode, History, Truck, LayoutDashboard, MapPin, Users, MessageSquareWarning, Camera, ListChecks } from "lucide-react";
+import { Bell, LogOut, Map, QrCode, History, Truck, LayoutDashboard, MapPin, Users, MessageSquareWarning, Camera, ListChecks, Gift } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { notificationApi } from "../api";
 import Sahayak from "./Sahayak";
@@ -10,21 +10,25 @@ const NAV = {
     { to: "/driver", label: "Find space", icon: Map, end: true },
     { to: "/driver/check-in", label: "Check in", icon: QrCode },
     { to: "/driver/trips", label: "My trips", icon: History },
+    { to: "/rewards", label: "Rewards", icon: Gift },
   ],
   TRUCK: [
     { to: "/truck", label: "To clear", icon: Truck, end: true },
     { to: "/truck/history", label: "History", icon: History },
+    { to: "/rewards", label: "Rewards", icon: Gift },
   ],
   CITIZEN: [
     { to: "/citizen", label: "Map", icon: Map, end: true },
     { to: "/citizen/report", label: "Report", icon: Camera },
     { to: "/citizen/reports", label: "My reports", icon: ListChecks },
+    { to: "/rewards", label: "Rewards", icon: Gift },
   ],
   ADMIN: [
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/admin/points", label: "Points", icon: MapPin },
     { to: "/admin/fleet", label: "Fleet & users", icon: Users },
     { to: "/admin/complaints", label: "Complaints", icon: MessageSquareWarning },
+    { to: "/admin/rewards", label: "Rewards", icon: Gift },
   ],
 };
 const ROLE_NAME = { DRIVER: "Van driver", TRUCK: "Clearing truck", CITIZEN: "Citizen", ADMIN: "Municipality admin" };

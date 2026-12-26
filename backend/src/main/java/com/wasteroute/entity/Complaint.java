@@ -30,6 +30,29 @@ public class Complaint {
     private LocalDateTime resolvedAt;
     @Column(name = "cleaned_photo_url", length = 300)
     private String cleanedPhotoUrl;
+    /** Driver of the vehicle that cleaned it; gets the citizen's stars. */
+    @ManyToOne(fetch = FetchType.EAGER) @JoinColumn(name = "cleaned_by_id")
+    private User cleanedBy;
+    private Integer stars;
+    /** Set when the admin closes the report as fake. The status is RESOLVED too, so it leaves every open list. */
+    @Column(name = "rejected_at")
+    private LocalDateTime rejectedAt;
+    @Column(name = "citizen_points")
+    private Integer citizenPoints;
+    /** Why the citizen got no points, in words they can read. */
+    @Column(name = "points_note", length = 160)
+    private String pointsNote;
+
+    public User getCleanedBy() { return cleanedBy; }
+    public void setCleanedBy(User cleanedBy) { this.cleanedBy = cleanedBy; }
+    public Integer getStars() { return stars; }
+    public void setStars(Integer stars) { this.stars = stars; }
+    public LocalDateTime getRejectedAt() { return rejectedAt; }
+    public void setRejectedAt(LocalDateTime rejectedAt) { this.rejectedAt = rejectedAt; }
+    public Integer getCitizenPoints() { return citizenPoints; }
+    public void setCitizenPoints(Integer citizenPoints) { this.citizenPoints = citizenPoints; }
+    public String getPointsNote() { return pointsNote; }
+    public void setPointsNote(String pointsNote) { this.pointsNote = pointsNote; }
 
     public String getCleanedPhotoUrl() { return cleanedPhotoUrl; }
     public void setCleanedPhotoUrl(String cleanedPhotoUrl) { this.cleanedPhotoUrl = cleanedPhotoUrl; }

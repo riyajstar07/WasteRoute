@@ -57,6 +57,18 @@ public final class Requests {
 
     public record ComplaintUpdate(Enums.ComplaintStatus status, Long assignedVehicleId) {}
 
+    public record Rate(@NotNull @Min(value = 1, message = "Give 1 to 5 stars") @Max(value = 5, message = "Give 1 to 5 stars") Integer stars) {}
+
+    public record NewCoupon(
+            @NotBlank(message = "Shop name is required") @Size(max = 80) String shopName,
+            @NotBlank(message = "Offer is required") @Size(max = 120) String title,
+            @NotNull @Min(value = 1, message = "Points must be at least 1") @Max(100000) Integer costPoints,
+            @NotNull @Min(value = 1, message = "Quantity must be at least 1") @Max(100000) Integer stock) {}
+
+    public record CouponUpdate(Boolean active, @Min(0) @Max(100000) Integer stock) {}
+
+    public record CouponCode(@NotBlank(message = "Code is required") @Size(max = 20) String code) {}
+
     public record AiCommand(
             @NotBlank @Size(max = 500) String text,
             Double latitude,

@@ -19,4 +19,4 @@ WORKDIR /app
 COPY --from=api /api/app.jar app.jar
 ENV JAVA_OPTS="-Xmx384m"
 EXPOSE 8080
-CMD ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+CMD ["sh", "-c", "java $JAVA_OPTS -Duser.timezone=Asia/Kolkata -jar app.jar"]

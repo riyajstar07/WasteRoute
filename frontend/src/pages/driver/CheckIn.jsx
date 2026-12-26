@@ -76,6 +76,7 @@ export default function CheckIn() {
         <div className="mx-auto w-20 h-20 rounded-full bg-lime-glow grid place-items-center"><CheckCircle2 size={36} className="text-forest-950" /></div>
         <h1 className="text-4xl font-bold mt-5">Dump recorded</h1>
         <p className="text-forest-900/60 mt-2">{done.message}</p>
+        {done.pointsEarned > 0 && <p className="font-bold text-forest-700 mt-1">You got {done.pointsEarned} points</p>}
         <Card className="p-5 mt-6 flex items-center gap-5 text-left">
           <BinMeter percent={done.fillPercent} colour={done.colour} size={72} />
           <div>

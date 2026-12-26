@@ -14,6 +14,8 @@ import Dashboard from "./pages/admin/Dashboard";
 import AdminPoints from "./pages/admin/AdminPoints";
 import AdminFleet from "./pages/admin/AdminFleet";
 import AdminComplaints from "./pages/admin/AdminComplaints";
+import AdminRewards from "./pages/admin/AdminRewards";
+import Rewards from "./pages/Rewards";
 import Notifications from "./pages/Notifications";
 
 export const homeFor = (role) => ({ DRIVER: "/driver", TRUCK: "/truck", ADMIN: "/admin", CITIZEN: "/citizen" }[role] || "/login");
@@ -42,6 +44,8 @@ export default function App() {
       <Route path="/admin/points" element={<Guard role="ADMIN"><AdminPoints /></Guard>} />
       <Route path="/admin/fleet" element={<Guard role="ADMIN"><AdminFleet /></Guard>} />
       <Route path="/admin/complaints" element={<Guard role="ADMIN"><AdminComplaints /></Guard>} />
+      <Route path="/admin/rewards" element={<Guard role="ADMIN"><AdminRewards /></Guard>} />
+      <Route path="/rewards" element={user?.role === "ADMIN" ? <Navigate to="/admin/rewards" replace /> : <Guard><Rewards /></Guard>} />
       <Route path="/notifications" element={<Guard><Notifications /></Guard>} />
       <Route path="*" element={<Navigate to={user ? homeFor(user.role) : "/login"} replace />} />
     </Routes>

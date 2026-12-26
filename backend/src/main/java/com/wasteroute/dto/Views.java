@@ -50,7 +50,7 @@ public final class Views {
 
     public record DumpView(Long dumpId, Long pointId, String pointName, double loadTons, double newLoadTons,
                            int fillPercent, Enums.Colour colour, boolean reservationUsed, String message,
-                           LocalDateTime dumpedAt) {}
+                           LocalDateTime dumpedAt, int pointsEarned) {}
 
     public record DumpLogView(Long id, String pointName, String vehicle, String driver, double loadTons, LocalDateTime dumpedAt) {
         public static DumpLogView of(DumpLog d) {
@@ -61,18 +61,20 @@ public final class Views {
     }
 
     public record ClearingView(Long clearingId, Long pointId, String pointName, double clearedTons, double newLoadTons,
-                               Enums.Colour colour, String photoUrl, LocalDateTime clearedAt) {}
+                               Enums.Colour colour, String photoUrl, LocalDateTime clearedAt, int pointsEarned) {}
 
     public record ComplaintView(Long id, Long userId, String userName, double latitude, double longitude, String photoUrl,
                                 String description, String wasteType, String size, Enums.ComplaintStatus status,
                                 Long assignedVehicleId, String assignedVehicle, LocalDateTime createdAt, LocalDateTime resolvedAt,
-                                String cleanedPhotoUrl) {
+                                String cleanedPhotoUrl, boolean rejected, boolean canRate, Integer stars,
+                                Integer citizenPoints, String pointsNote) {
         public static ComplaintView of(Complaint c) {
             return new ComplaintView(c.getId(), c.getUser().getId(), c.getUser().getName(), c.getLatitude(), c.getLongitude(),
                     c.getPhotoUrl(), c.getDescription(), c.getWasteType(), c.getSize(), c.getStatus(),
                     c.getAssignedVehicle() == null ? null : c.getAssignedVehicle().getId(),
                     c.getAssignedVehicle() == null ? null : c.getAssignedVehicle().getRegNumber(),
-                    c.getCreatedAt(), c.getResolvedAt(), c.getCleanedPhotoUrl());
+                    c.getCreatedAt(), c.getResolvedAt(), c.getCleanedPhotoUrl(), c.getRejectedAt() != null,
+                    c.getCleanedBy() != null && c.getStars() == null, c.getStars(), c.getCitizenPoints(), c.getPointsNote());
         }
     }
 
@@ -81,6 +83,36 @@ public final class Views {
             return new NotificationView(n.getId(), n.getType(), n.getMessage(), n.isRead(), n.getCreatedAt());
         }
     }
+
+    public record PointEntryView(Long id, int points, String note, LocalDateTime createdAt) {
+        public static PointEntryView of(PointEntry e) {
+            return new PointEntryView(e.getId(), e.getPoints(), e.getNote(), e.getCreatedAt());
+        }
+    }
+
+    public record CouponView(Long id, String shopName, String title, int costPoints, int stock, boolean active) {
+        public static CouponView of(Coupon c) {
+            return new CouponView(c.getId(), c.getShopName(), c.getTitle(), c.getCostPoints(), c.getStock(), c.isActive());
+        }
+    }
+
+    public record ClaimView(Long id, String code, String shopName, String title, String userName, String status,
+                            LocalDateTime claimedAt, LocalDateTime expiresAt, LocalDateTime usedAt) {
+        public static ClaimView of(CouponClaim c) {
+            String status = c.getUsedAt() != null ? "USED" : c.getExpiresAt().isBefore(LocalDateTime.now()) ? "EXPIRED" : "READY";
+            return new ClaimView(c.getId(), c.getCode(), c.getCoupon().getShopName(), c.getCoupon().getTitle(),
+                    c.getUser().getName(), status, c.getClaimedAt(), c.getExpiresAt(), c.getUsedAt());
+        }
+    }
+
+    public record EarnRule(int points, String text) {}
+
+    /** rating: average stars (driver, truck). accuracy: percent of closed reports that were real (citizen). */
+    public record WalletView(int balance, Double rating, long ratingCount, Integer accuracy, boolean paused,
+                             java.util.List<EarnRule> rules, java.util.List<PointEntryView> history,
+                             java.util.List<ClaimView> claims) {}
+
+    public record LeaderRow(int rank, String name, long points, boolean me) {}
 
     public record AiReply(String intent, String reply, Object data, boolean aiUsed) {}
 }

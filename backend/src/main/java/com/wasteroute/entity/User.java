@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
+@org.hibernate.annotations.DynamicUpdate // so saving a user never overwrites the points balance
 public class User {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,6 +26,11 @@ public class User {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    /** Changed only by the update queries in UserRepository. Null on accounts older than the points feature. */
+    @Column(name = "points_balance")
+    private Integer pointsBalance = 0;
+
+    public int getPointsBalance() { return pointsBalance == null ? 0 : pointsBalance; }
     public Long getId() { return id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

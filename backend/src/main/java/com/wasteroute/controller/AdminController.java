@@ -98,6 +98,9 @@ public class AdminController {
     @PatchMapping("/admin/complaints/{id}")
     public ComplaintView updateComplaint(@PathVariable Long id, @RequestBody Requests.ComplaintUpdate r) { return complaints.update(id, r); }
 
+    @PostMapping("/admin/complaints/{id}/reject")
+    public ComplaintView rejectComplaint(@PathVariable Long id) { return complaints.reject(id); }
+
     @GetMapping("/admin/reservations")
     public List<ReservationView> reservations() { return reservations.recent(); }
 

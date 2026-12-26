@@ -23,7 +23,7 @@ export default function AssignedComplaints({ fetcher }) {
     setBusy(true);
     try {
       await complaintApi.resolve(cleaning.id, photo);
-      toast(`Report #${cleaning.id} marked cleaned. The citizen has been told.`);
+      toast(`Report #${cleaning.id} marked cleaned. You got 25 points.`);
       close();
       load();
     } catch (e) {

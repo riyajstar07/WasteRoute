@@ -30,7 +30,7 @@ export default function TruckHome() {
     setBusy(true);
     try {
       const r = await pointApi.clear(clearing.id, photo, tons || null);
-      toast(`${r.pointName} cleared, now at ${r.newLoadTons} t`);
+      toast(`${r.pointName} cleared, now at ${r.newLoadTons} t.${r.pointsEarned > 0 ? ` You got ${r.pointsEarned} points.` : ""}`);
       setClearing(null); setPhoto(null); setTons("");
       load();
     } catch (e) { toast(errMsg(e), "error"); } finally { setBusy(false); }
