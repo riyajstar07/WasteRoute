@@ -1,9 +1,7 @@
 package com.wasteroute.repository;
 
 import com.wasteroute.entity.DumpPoint;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
@@ -15,8 +13,8 @@ public interface DumpPointRepository extends JpaRepository<DumpPoint, Long> {
     Optional<DumpPoint> findByQrToken(String qrToken);
 
     /** Row lock (SELECT ... FOR UPDATE) so two drivers cannot take the same space. */
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from DumpPoint p where p.id = :id")
+    /** Plain SQL because TiDB rejects the "for update of <alias>" that Hibernate writes for @Lock. */
+    @Query(value = "select * from dump_points where id = :id for update", nativeQuery = true)
     Optional<DumpPoint> lockById(@Param("id") Long id);
 
     @Query("select p from DumpPoint p where p.active = true and p.redSince is not null and p.escalated = false and p.redSince < :before")

@@ -3,10 +3,8 @@ package com.wasteroute.repository;
 import com.wasteroute.entity.Complaint;
 import com.wasteroute.entity.Enums;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -18,8 +16,8 @@ public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
     List<Complaint> findByAssignedVehicleIdOrderByCreatedAtDesc(Long vehicleId);
     long countByStatusNot(Enums.ComplaintStatus status);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select c from Complaint c where c.id = :id")
+    /** Plain SQL because TiDB rejects the "for update of <alias>" that Hibernate writes for @Lock. */
+    @Query(value = "select * from complaints where id = :id for update", nativeQuery = true)
     Optional<Complaint> lockById(@Param("id") Long id);
 
     long countByUserIdAndRejectedAtIsNotNull(Long userId);
