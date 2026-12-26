@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, MessageCircleHeart, Send, Volume2, X } from "lucide-react";
+import { Mic, MessageCircle, Send, Volume2, X } from "lucide-react";
 import { aiApi } from "../api";
 import { errMsg } from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { useMyLocation } from "../hooks/useMyLocation";
+import { t } from "../i18n";
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
@@ -21,13 +22,13 @@ export function speak(text) {
 /** Listen once in Hindi and return the text. */
 export function listenOnce() {
   return new Promise((resolve, reject) => {
-    if (!SR) return reject(new Error("Voice input is not supported in this browser. Please type instead."));
+    if (!SR) return reject(new Error(t("Voice input is not supported in this browser. Please type instead.")));
     const r = new SR();
     r.lang = "hi-IN";
     r.interimResults = false;
     r.maxAlternatives = 1;
     r.onresult = (e) => resolve(e.results[0][0].transcript);
-    r.onerror = (e) => reject(new Error(e.error === "not-allowed" ? "Microphone permission denied" : "Could not hear you, try again"));
+    r.onerror = (e) => reject(new Error(t(e.error === "not-allowed" ? "Microphone permission denied" : "Could not hear you, try again")));
     r.onend = () => resolve("");
     r.start();
   });
@@ -88,27 +89,27 @@ export default function Sahayak() {
 
   return (
     <>
-      <div className="fixed right-4 bottom-24 lg:bottom-8 z-[1100] flex flex-col items-end gap-3">
+      <div className="fixed right-4 bottom-24 lg:bottom-6 z-[1100] flex items-center rounded-full bg-forest-900 text-white shadow-lg shadow-forest-950/25 ring-2 ring-paper">
+        <button onClick={() => setOpen((o) => !o)} aria-label={t("Open Sahayak chat")} aria-expanded={open}
+          className={`h-14 min-w-14 justify-center flex items-center gap-2 font-semibold rounded-full ${isDriver ? "sm:pl-5 sm:pr-3" : "sm:px-5"}`}>
+          {open ? <X size={20} /> : <MessageCircle size={20} />} <span className="hidden sm:inline">{t("Sahayak")}</span>
+        </button>
         {isDriver && (
-          <button onClick={mic} aria-label="Speak to Sahayak"
-            className={`relative isolate w-16 h-16 rounded-full bg-lime-glow text-forest-950 grid place-items-center shadow-xl shadow-forest-900/30 ${listening ? "mic-pulse" : ""}`}>
-            <Mic size={28} />
+          <button onClick={mic} aria-label={t("Speak to Sahayak")}
+            className={`relative isolate w-12 h-12 mr-1 rounded-full bg-lime-glow text-forest-950 grid place-items-center ${listening ? "mic-pulse" : ""}`}>
+            <Mic size={22} />
           </button>
         )}
-        <button onClick={() => setOpen((o) => !o)} aria-label="Open Sahayak chat"
-          className="h-14 pl-4 pr-5 rounded-full bg-forest-900 text-white flex items-center gap-2 shadow-xl shadow-forest-900/30 font-semibold">
-          {open ? <X size={22} /> : <MessageCircleHeart size={22} />} Sahayak
-        </button>
       </div>
 
       {open && (
-        <div className="rise fixed z-[1200] right-4 left-4 sm:left-auto bottom-44 lg:bottom-48 sm:w-[380px] h-[min(520px,60vh)] bg-paper rounded-[28px] shadow-2xl border border-forest-900/10 flex flex-col overflow-hidden">
+        <div className="rise fixed z-[1200] right-4 left-4 sm:left-auto bottom-42 lg:bottom-24 sm:w-[380px] h-[min(520px,60vh)] bg-paper rounded-2xl shadow-xl border border-forest-900/10 flex flex-col overflow-hidden">
           <div className="bg-forest-900 text-white px-5 py-4 flex items-center justify-between">
             <div>
-              <p className="font-bold text-lg flex items-center gap-2">Sahayak</p>
-              <p className="text-xs text-white/70">{config.aiEnabled ? "AI helper · Hindi / English" : "Simple helper · Hindi / English"}</p>
+              <p className="font-bold text-lg flex items-center gap-2">{t("Sahayak")}</p>
+              <p className="text-xs text-white/70">{t(config.aiEnabled ? "AI helper · Hindi / English" : "Simple helper · Hindi / English")}</p>
             </div>
-            <button onClick={() => setOpen(false)} className="w-9 h-9 grid place-items-center rounded-full hover:bg-white/10" aria-label="Close"><X size={18} /></button>
+            <button onClick={() => setOpen(false)} className="w-9 h-9 grid place-items-center rounded-full hover:bg-white/10" aria-label={t("Close")}><X size={18} /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {msgs.map((m, i) => (
@@ -116,12 +117,12 @@ export default function Sahayak() {
                 <div className={`hindi max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[15px] leading-relaxed ${m.from === "me" ? "bg-forest-900 text-white rounded-br-md" : "bg-white border border-forest-900/10 rounded-bl-md"}`}>
                   {m.text}
                   {m.from === "bot" && i > 0 && (
-                    <button onClick={() => speak(m.text)} className="ml-2 align-middle text-forest-700" aria-label="Read aloud"><Volume2 size={15} /></button>
+                    <button onClick={() => speak(m.text)} className="ml-2 align-middle text-forest-700" aria-label={t("Read aloud")}><Volume2 size={15} /></button>
                   )}
                 </div>
               </div>
             ))}
-            {(busy || listening) && <p className="text-sm text-forest-900/60 hindi">{listening ? "सुन रहा हूँ… बोलिए" : "सोच रहा हूँ…"}</p>}
+            {(busy || listening) && <p className="text-sm text-forest-900/70 hindi">{listening ? "सुन रहा हूँ… बोलिए" : "सोच रहा हूँ…"}</p>}
             <div ref={end} />
           </div>
           <div className="px-3 pb-2 flex gap-2 overflow-x-auto">
@@ -132,8 +133,8 @@ export default function Sahayak() {
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="p-3 pt-1 flex gap-2">
             <input value={text} onChange={(e) => setText(e.target.value)} placeholder="यहाँ लिखें…"
               className="hindi flex-1 h-12 rounded-2xl bg-white border border-forest-900/15 px-4 outline-none focus:border-forest-700" />
-            {SR && <button type="button" onClick={mic} className="w-12 h-12 rounded-2xl bg-lime-glow grid place-items-center" aria-label="Speak"><Mic size={20} /></button>}
-            <button disabled={busy} className="w-12 h-12 rounded-2xl bg-forest-900 text-white grid place-items-center disabled:opacity-50" aria-label="Send"><Send size={18} /></button>
+            {SR && <button type="button" onClick={mic} className="w-12 h-12 rounded-2xl bg-lime-glow grid place-items-center" aria-label={t("Speak")}><Mic size={20} /></button>}
+            <button disabled={busy} className="w-12 h-12 rounded-2xl bg-forest-900 text-white grid place-items-center disabled:opacity-50" aria-label={t("Send")}><Send size={18} /></button>
           </form>
         </div>
       )}

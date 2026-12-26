@@ -9,8 +9,9 @@ import { useToast } from "../../components/Toast";
 import PointMap from "../../components/PointMap";
 import LocationBar from "../../components/LocationBar";
 import AssignedComplaints from "../../components/AssignedComplaints";
-import { Badge, BinMeter, Button, Card, Empty, PageTitle, colourLabel, fmtClock } from "../../components/ui";
+import { BinMeter, Button, Card, Empty, PageTitle, fmtClock } from "../../components/ui";
 import { speak } from "../../components/Sahayak";
+import { t } from "../../i18n";
 
 export function useCountdown(seconds) {
   const [left, setLeft] = useState(seconds);
@@ -40,15 +41,15 @@ function ActiveReservation({ r, onCancel }) {
           <div className="absolute inset-0 grid place-items-center font-bold text-xl">{mmss(left)}</div>
         </div>
         <div className="flex-1 min-w-[200px]">
-          <p className="text-sm text-white/70">Space held for you</p>
+          <p className="text-sm text-white/70">{t("Space held for you")}</p>
           <p className="text-2xl font-bold mt-1">{r.pointName}</p>
-          <p className="text-white/70 text-sm mt-0.5">{r.loadTons} t reserved · until {fmtClock(r.expiresAt)}</p>
+          <p className="text-white/70 text-sm mt-0.5">{t("{loadTons} t reserved · until {expiresAt}", { loadTons: r.loadTons, expiresAt: fmtClock(r.expiresAt) })}</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full sm:w-auto">
           <a href={directions(r.pointLatitude, r.pointLongitude)} target="_blank" rel="noreferrer"
-            className="h-12 px-4 rounded-2xl bg-white/10 hover:bg-white/15 font-semibold inline-flex items-center gap-2"><Navigation size={18} /> Directions</a>
-          <Link to="/driver/check-in" className="h-12 px-5 rounded-2xl bg-lime-glow text-forest-950 font-bold inline-flex items-center gap-2"><QrCode size={18} /> I've arrived</Link>
-          <button onClick={onCancel} className="h-12 w-12 rounded-2xl bg-white/10 hover:bg-white/15 grid place-items-center" aria-label="Cancel reservation"><X size={18} /></button>
+            className="h-12 px-4 rounded-2xl bg-white/10 hover:bg-white/15 font-semibold inline-flex items-center gap-2"><Navigation size={18} /> {t("Directions")}</a>
+          <Link to="/driver/check-in" className="h-12 px-5 rounded-2xl bg-lime-glow text-forest-950 font-bold inline-flex items-center gap-2"><QrCode size={18} /> {t("I've arrived")}</Link>
+          <button onClick={onCancel} className="h-12 w-12 rounded-2xl bg-white/10 hover:bg-white/15 grid place-items-center" aria-label={t("Cancel reservation")}><X size={18} /></button>
         </div>
       </div>
     </Card>
@@ -95,7 +96,7 @@ export default function DriverHome() {
       refresh();
     } catch (e) {
       const alt = e?.response?.data?.alternatives;
-      toast(errMsg(e) + (alt?.length ? ` Try ${alt[0].name}.` : ""), "error");
+      toast(alt?.length ? t("{message} Try {name}.", { message: errMsg(e), name: alt[0].name }) : errMsg(e), "error");
       refresh();
     } finally { setBusy(null); }
   };
@@ -105,22 +106,19 @@ export default function DriverHome() {
   };
 
   if (!user.vehicle) {
-    return <Card className="p-6"><Empty icon={MapPin} title="No van assigned yet" text="Ask your admin to assign a van to your account." /></Card>;
+    return <Card className="p-6"><Empty icon={MapPin} title={t("No van assigned yet")} text={t("Ask your admin to assign a van to your account.")} /></Card>;
   }
 
   return (
     <div className="space-y-6">
-      <PageTitle kicker={`${user.vehicle.regNumber} · ${load} t van`} title="Find a dumping point" />
+      <PageTitle kicker={t("{regNumber} · {load} t van", { regNumber: user.vehicle.regNumber, load })} title={t("Find a dumping point")} />
       {active && <ActiveReservation r={active} onCancel={cancel} />}
 
       <div className="grid lg:grid-cols-[1.35fr_1fr] gap-6">
         <div className="space-y-3">
           <LocationBar loc={loc} />
           <PointMap points={points} me={loc.pos} selectedId={selected?.id} onSelect={setSelected}
-            onPick={loc.demo ? loc.setDemoPos : null} height={460} />
-          <div className="flex flex-wrap gap-3 text-sm">
-            {Object.entries(colourLabel).map(([k, v]) => <Badge key={k} colour={k}>{v}</Badge>)}
-          </div>
+            onPick={loc.demo ? loc.setDemoPos : null} height={500} legend />
         </div>
 
         <div className="space-y-4">
@@ -130,38 +128,40 @@ export default function DriverHome() {
                 <BinMeter percent={selected.fillPercent} colour={selected.colour} size={64} />
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-lg leading-tight">{selected.name}</p>
-                  <p className="text-sm text-forest-900/60">{selected.distanceKm} km · {selected.freeSpaceTons} t free of {selected.capacityTons} t</p>
-                  {selected.expectedFullAt && <p className="text-sm text-forest-900/60">Full by about {fmtClock(selected.expectedFullAt)}</p>}
+                  <p className="text-sm text-forest-900/70">{t("{distanceKm} km · {freeSpaceTons} t free of {capacityTons} t", { distanceKm: selected.distanceKm, freeSpaceTons: selected.freeSpaceTons, capacityTons: selected.capacityTons })}</p>
+                  {selected.expectedFullAt && <p className="text-sm text-forest-900/70">{t("Full by about {expectedFullAt}", { expectedFullAt: fmtClock(selected.expectedFullAt) })}</p>}
                 </div>
-                <button onClick={() => setSelected(null)} className="text-forest-900/40" aria-label="Close"><X size={18} /></button>
+                <button onClick={() => setSelected(null)} className="text-forest-900/40" aria-label={t("Close")}><X size={18} /></button>
               </div>
               <Button className="w-full mt-4" disabled={!!active || selected.freeSpaceTons < load} loading={busy === selected.id} onClick={() => reserve(selected)}>
-                {selected.freeSpaceTons < load ? "Not enough space" : active ? "You already have a reservation" : "Reserve here"}
+                {selected.freeSpaceTons < load ? t("Not enough space") : active ? t("You already have a reservation") : t("Reserve here")}
               </Button>
             </Card>
           )}
 
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold flex items-center gap-2">Best for your {load} t</h2>
+            <h2 className="text-xl font-bold flex items-center gap-2">{t("Best for your {load} t", { load })}</h2>
           </div>
           {best === null ? null : best.length === 0 ? (
-            <Card className="p-2"><Empty icon={MapPin} title="No point with enough space nearby" text="The admin has been alerted. Try again in a few minutes." /></Card>
+            <Card className="p-2"><Empty icon={MapPin} title={t("No point with enough space nearby")} text={t("The admin has been alerted. Try again in a few minutes.")} /></Card>
           ) : (
-            best.map((p, i) => (
-              <Card key={p.id} className={`p-4 flex items-center gap-4 ${i === 0 ? "ring-2 ring-lime-glow" : ""}`}>
-                <BinMeter percent={p.fillPercent} colour={p.colour} />
-                <div className="flex-1 min-w-0">
-                  {i === 0 && <p className="text-xs text-forest-900/60">Closest</p>}
-                  <p className="font-semibold leading-tight truncate">{p.name}</p>
-                  <p className="text-sm text-forest-900/60">{p.distanceKm} km · {p.freeSpaceTons} t free</p>
+            <Card className="divide-y divide-forest-900/8 overflow-hidden">
+              {best.map((p, i) => (
+                <div key={p.id} className={`p-4 flex flex-wrap items-center gap-x-4 gap-y-3 ${i === 0 ? "bg-lime-glow/15" : ""}`}>
+                  <BinMeter percent={p.fillPercent} colour={p.colour} size={i === 0 ? 72 : 52} />
+                  <div className="flex-1 min-w-0">
+                    {i === 0 && <p className="text-sm font-semibold text-forest-700">{t("Closest")}</p>}
+                    <p className={`font-semibold leading-tight ${i === 0 ? "text-lg" : ""}`}>{p.name}</p>
+                    <p className="text-sm text-forest-900/70 mt-0.5">{t("{distanceKm} km · {freeSpaceTons} t free", { distanceKm: p.distanceKm, freeSpaceTons: p.freeSpaceTons })}</p>
+                  </div>
+                  <Button size={i === 0 ? "md" : "sm"} className={i === 0 ? "w-full" : ""} variant={i === 0 ? "lime" : "ghost"} disabled={!!active} loading={busy === p.id} onClick={() => reserve(p)}>
+                    <Timer size={18} /> {i === 0 ? t("Reserve here") : t("Reserve")}
+                  </Button>
                 </div>
-                <Button size="sm" variant={i === 0 ? "lime" : "ghost"} disabled={!!active} loading={busy === p.id} onClick={() => reserve(p)}>
-                  <Timer size={16} /> Reserve
-                </Button>
-              </Card>
-            ))
+              ))}
+            </Card>
           )}
-          <p className="text-xs text-forest-900/50">Points that are full or can't fit your load are hidden from this list. Reserving holds the space for {config.holdMinutes} minutes.</p>
+          <p className="text-xs text-forest-900/70">{t("Points that are full or can't fit your load are hidden from this list. Reserving holds the space for {holdMinutes} minutes.", { holdMinutes: config.holdMinutes })}</p>
         </div>
       </div>
       <AssignedComplaints fetcher={driverApi.assigned} />

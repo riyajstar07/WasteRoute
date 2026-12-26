@@ -29,7 +29,6 @@ wasteroute:
   # map centre and demo data location (Lucknow); change to your city
   demo-lat: ${DEMO_LAT:26.8467}
   demo-lng: ${DEMO_LNG:80.9462}
-  upload-dir: ${UPLOAD_DIR:uploads}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173,http://127.0.0.1:5173,http://192.168.*.*:5173}
   # set JWT_SECRET to your own long random value
   jwt-secret: ${JWT_SECRET:change-this-dev-secret-to-a-long-random-string-123456}

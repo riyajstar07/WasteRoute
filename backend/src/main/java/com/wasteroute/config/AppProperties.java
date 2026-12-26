@@ -13,7 +13,6 @@ public record AppProperties(
         double searchRadiusKm,
         double demoLat,
         double demoLng,
-        String uploadDir,
         String frontendOrigin,
         String jwtSecret,
         int jwtHours,

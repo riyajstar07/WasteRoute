@@ -26,6 +26,18 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+:lang(hi) h1, :lang(hi) h2, :lang(hi) h3 { letter-spacing: 0; line-height: 1.35; }
+:focus-visible { outline: 3px solid var(--color-lime-glow); outline-offset: 2px; }
+button:not(:disabled), select, label:has(input[type="file"]) { cursor: pointer; }
+.bin-fill { transition: y .6s ease; }
+/* the map is calmer than the pins, so the colours of the pins stand out */
+.leaflet-tile-pane { filter: saturate(.45) brightness(1.04); }
+.leaflet-container .leaflet-bar { border: 1px solid rgba(31, 77, 58, .2); border-radius: 12px; overflow: hidden; }
+.leaflet-container .leaflet-bar a { color: var(--color-forest-900); }
+/* coupon: a paper ticket with a cut on both sides */
+.ticket { --cut: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) 100% / 51% 100% no-repeat; -webkit-mask: var(--cut); mask: var(--cut); }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 .font-display { font-family: var(--font-display); }
 .hindi { font-family: "Noto Sans Devanagari", var(--font-sans); }
 

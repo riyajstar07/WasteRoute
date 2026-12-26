@@ -1,25 +1,21 @@
 package com.wasteroute.service;
 
-import com.wasteroute.config.AppProperties;
+import com.wasteroute.entity.Photo;
 import com.wasteroute.exception.ApiException;
+import com.wasteroute.repository.PhotoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.UUID;
 
-/** Saves uploaded photos with random names; only JPG/PNG/WEBP up to 5 MB. */
+/** Saves uploaded photos in the database with random names; only JPG/PNG/WEBP up to 5 MB. */
 @Service
 public class StorageService {
-    private final Path dir;
+    private final PhotoRepository photos;
 
-    public StorageService(AppProperties props) throws IOException {
-        this.dir = Path.of(props.uploadDir()).toAbsolutePath();
-        Files.createDirectories(dir);
-    }
+    public StorageService(PhotoRepository photos) { this.photos = photos; }
 
     public String save(MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -31,7 +27,7 @@ public class StorageService {
         }
         String name = UUID.randomUUID() + ext;
         try {
-            file.transferTo(dir.resolve(name));
+            photos.save(new Photo(name, file.getContentType(), file.getBytes()));
         } catch (IOException e) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "UPLOAD_FAILED", "Could not save the photo");
         }

@@ -9,20 +9,12 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 @Configuration
 @EnableConfigurationProperties(AppProperties.class)
 public class WebConfig implements WebMvcConfigurer {
-    private final AppProperties props;
-
-    public WebConfig(AppProperties props) { this.props = props; }
-
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String dir = Path.of(props.uploadDir()).toAbsolutePath().toUri().toString();
-        registry.addResourceHandler("/uploads/**").addResourceLocations(dir);
-
         // Production build: the React app is copied into classpath:/static. Unknown paths such as /driver
         // get index.html so React Router can show the right page after a refresh.
         registry.addResourceHandler("/**")

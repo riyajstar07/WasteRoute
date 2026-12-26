@@ -1,4 +1,5 @@
 import api from "./axios";
+import { shrink } from "./shrink";
 
 const d = (p) => p.then((r) => r.data);
 
@@ -12,9 +13,9 @@ export const publicApi = { config: () => d(api.get("/public/config")) };
 export const pointApi = {
   list: (lat, lng) => d(api.get("/points", { params: { lat, lng } })),
   nearest: (lat, lng, load) => d(api.get("/points/nearest-available", { params: { lat, lng, load } })),
-  clear: (id, photo, clearedTons) => {
+  clear: async (id, photo, clearedTons) => {
     const f = new FormData();
-    f.append("photo", photo);
+    f.append("photo", await shrink(photo));
     if (clearedTons) f.append("clearedTons", clearedTons);
     return d(api.post(`/points/${id}/clear`, f));
   },
@@ -36,9 +37,9 @@ export const truckApi = {
 };
 
 export const complaintApi = {
-  create: (photo, latitude, longitude, description, wasteType, size) => {
+  create: async (photo, latitude, longitude, description, wasteType, size) => {
     const f = new FormData();
-    f.append("photo", photo);
+    f.append("photo", await shrink(photo));
     f.append("latitude", latitude);
     f.append("longitude", longitude);
     if (description) f.append("description", description);
@@ -48,9 +49,9 @@ export const complaintApi = {
   },
   mine: () => d(api.get("/complaints/my")),
   rate: (id, stars) => d(api.post(`/complaints/${id}/rate`, { stars })),
-  resolve: (id, photo) => {
+  resolve: async (id, photo) => {
     const f = new FormData();
-    f.append("photo", photo);
+    f.append("photo", await shrink(photo));
     return d(api.post(`/complaints/${id}/resolve`, f));
   },
 };
@@ -65,9 +66,9 @@ export const rewardApi = {
 export const aiApi = {
   command: (text, latitude, longitude) => d(api.post("/ai/command", { text, latitude, longitude })),
   chat: (message, latitude, longitude) => d(api.post("/ai/chat", { message, latitude, longitude })),
-  fromPhoto: (photo) => {
+  fromPhoto: async (photo) => {
     const f = new FormData();
-    f.append("photo", photo);
+    f.append("photo", await shrink(photo));
     return d(api.post("/ai/complaint-from-photo", f));
   },
   adminSummary: () => d(api.get("/ai/admin-summary")),

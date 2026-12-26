@@ -1,4 +1,5 @@
 import axios from "axios";
+import { t } from "../i18n";
 
 // The long timeout below is for the free server, which can need a minute or two to start.
 // Dev (npm run dev): backend on the same host, port 8080, so a phone on the same Wi-Fi also works.
@@ -28,7 +29,7 @@ api.interceptors.response.use(
 
 /** Friendly message from any API error. */
 export const errMsg = (e) =>
-  e?.response?.data?.message || (e?.code === "ERR_NETWORK" ? "Server is not reachable. Is the backend running?" : "Something went wrong");
+  t(e?.response?.data?.message || (e?.code === "ERR_NETWORK" ? "Server is not reachable. Is the backend running?" : "Something went wrong"));
 
 export const photoUrl = (path) => (path ? `${API_ORIGIN}${path}` : null);
 

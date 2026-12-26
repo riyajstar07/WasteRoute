@@ -8,8 +8,10 @@ that zone is notified. If it stays full for 4 hours, the admin is notified too.
 Citizens can report waste dumped on the road by sending a photo. There is also a small Hindi helper (Sahayak)
 that drivers can talk to, because many of them find typing hard.
 
+Every screen works in Hindi and English; a button in the menu switches the language.
+
 Live site: https://waste-route.vercel.app
-API: https://wasteroute-api.onrender.com (free plan, so the first request after 15 idle minutes takes about a minute)
+API: https://wasteroute-api.onrender.com (free plan; the first request can take a minute or two when the server has been asleep)
 
 Built with React, Spring Boot and MySQL. Maps use Leaflet with OpenStreetMap. Claude is used for the AI parts,
 but it is optional and the app works without it.
@@ -20,7 +22,7 @@ but it is optional and the app works without it.
 |---|---|
 | ![Login page](docs/screens/login.jpg) | ![Admin dashboard](docs/screens/admin.jpg) |
 
-| Driver: find a point | Citizen: report waste |
+| Driver: find a point | Citizen: report waste (Hindi) |
 |---|---|
 | <img src="docs/screens/driver.jpg" alt="Driver map" width="300"> | <img src="docs/screens/citizen-report.jpg" alt="Citizen report form" width="300"> |
 
@@ -219,7 +221,7 @@ Set these environment variables on the host:
 | `ANTHROPIC_API_KEY` | optional, for full AI |
 
 Without a MySQL database you can still run a demo with `SPRING_PROFILES_ACTIVE=h2` (data resets on every restart).
-Uploaded photos are stored on the server's disk (`UPLOAD_DIR`); on free hosts that disk is wiped on redeploy.
+Uploaded photos are shrunk in the browser (longest side 1280 px) and saved in the database, so they survive restarts and redeploys.
 
 **Render free plan:** a free server sleeps after 15 minutes without visitors. `KeepAwake.java` calls the server's own
 address every 10 minutes so it stays on. This uses at most about 735 of the 750 free hours a month, so keep only **one**

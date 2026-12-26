@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import L from "leaflet";
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap, useMapEvents } from "react-leaflet";
-import { colourHex } from "./ui";
+import { colourHex, colourLabel } from "./ui";
 
 const pinIcon = (p, selected) =>
   L.divIcon({
@@ -24,10 +24,10 @@ function ClickToSet({ onPick }) {
 }
 
 /** Map with coloured "fill %" pins. onPick (demo mode) lets the user tap to set their location. */
-export default function PointMap({ points = [], me, selectedId, onSelect, onPick, focus, height = 420, radius, renderPopup }) {
+export default function PointMap({ points = [], me, selectedId, onSelect, onPick, focus, height = 420, radius, renderPopup, legend }) {
   const center = me ? [me.lat, me.lng] : points[0] ? [points[0].latitude, points[0].longitude] : [26.8467, 80.9462];
   return (
-    <div className="rounded-[28px] overflow-hidden border border-forest-900/10" style={{ height }}>
+    <div className="relative isolate rounded-2xl overflow-hidden border border-forest-900/15" style={{ height }}>
       <MapContainer center={center} zoom={14} scrollWheelZoom style={{ height: "100%", width: "100%" }}>
         <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <Recenter center={focus || center} />
@@ -41,6 +41,11 @@ export default function PointMap({ points = [], me, selectedId, onSelect, onPick
           </Marker>
         ))}
       </MapContainer>
+      {legend && (
+        <div className="absolute z-[500] left-2 bottom-7 sm:bottom-2 flex flex-col gap-1 rounded-xl bg-white/95 px-3 py-2 text-xs font-medium text-forest-950 pointer-events-none">
+          {Object.entries(colourLabel).map(([k, v]) => <span key={k} className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: colourHex[k] }} />{v}</span>)}
+        </div>
+      )}
     </div>
   );
 }

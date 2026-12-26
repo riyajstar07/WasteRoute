@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { t } from "../i18n";
 
 /**
  * Current position. Uses phone GPS; in Demo mode (or when GPS is blocked) the user can tap the map to set
@@ -18,10 +19,10 @@ export function useMyLocation() {
       if (!pos) setPos({ lat: config.demoLat, lng: config.demoLng });
       return;
     }
-    if (!navigator.geolocation) { setGpsError("GPS not available"); return; }
+    if (!navigator.geolocation) { setGpsError(t("GPS not available")); return; }
     const id = navigator.geolocation.watchPosition(
       (p) => { setGpsError(null); setPos({ lat: p.coords.latitude, lng: p.coords.longitude }); },
-      (e) => setGpsError(e.message || "Location permission denied"),
+      (e) => setGpsError(t(e.code === 1 ? "Location permission denied" : "GPS not available")),
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
     );
     return () => navigator.geolocation.clearWatch(id);
