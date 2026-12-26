@@ -69,6 +69,27 @@ public final class Requests {
 
     public record CouponCode(@NotBlank(message = "Code is required") @Size(max = 20) String code) {}
 
+    public record Site(
+            @NotBlank(message = "Name is required") @Size(max = 100) String name,
+            @NotBlank(message = "Choose what kind of place it is") String kind,
+            @NotBlank(message = "Address is required") @Size(max = 200) String address,
+            @NotNull @DecimalMin("-90") @DecimalMax("90") Double latitude,
+            @NotNull @DecimalMin("-180") @DecimalMax("180") Double longitude) {}
+
+    public record PickupRequest(
+            @NotNull(message = "Enter the weight of the waste") @DecimalMin(value = "1", message = "Enter the weight of the waste") @DecimalMax("20000") Double estimatedKg,
+            @Size(max = 200) String note) {}
+
+    /** Weights in kg for the four kinds of waste in India's Solid Waste Management Rules, 2026. */
+    public record PickupCollect(
+            @NotBlank(message = "Enter the 4-digit code") @Size(max = 4) String code,
+            @NotNull @PositiveOrZero @DecimalMax("20000") Double wetKg,
+            @NotNull @PositiveOrZero @DecimalMax("20000") Double dryKg,
+            @NotNull @PositiveOrZero @DecimalMax("20000") Double sanitaryKg,
+            @NotNull @PositiveOrZero @DecimalMax("20000") Double specialKg,
+            @NotNull @DecimalMin("-90") @DecimalMax("90") Double latitude,
+            @NotNull @DecimalMin("-180") @DecimalMax("180") Double longitude) {}
+
     public record AiCommand(
             @NotBlank @Size(max = 500) String text,
             Double latitude,

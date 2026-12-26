@@ -29,10 +29,11 @@ public class DumpService {
     private final AlertService alerts;
     private final AppProperties props;
     private final RewardService rewards;
+    private final PickupService pickups;
 
     public DumpService(DumpPointRepository points, DumpLogRepository logs, PointService pointService,
                        ReservationService reservationService, CurrentUserService current, AlertService alerts, AppProperties props,
-                       RewardService rewards) {
+                       RewardService rewards, PickupService pickups) {
         this.points = points;
         this.logs = logs;
         this.pointService = pointService;
@@ -41,6 +42,7 @@ public class DumpService {
         this.alerts = alerts;
         this.props = props;
         this.rewards = rewards;
+        this.pickups = pickups;
     }
 
     /** QR check-in: verifies QR, distance, capacity; adds the load; raises truck alerts. One transaction. */
@@ -99,7 +101,7 @@ public class DumpService {
 
         return new DumpView(log.getId(), p.getId(), p.getName(), load, GeoUtil.round2(p.getCurrentLoadTons()),
                 (int) Math.round(after), pointService.colour(after), ownHere,
-                "Unloaded " + load + " t at " + p.getName(), log.getDumpedAt(), rewards.forCheckIn(log));
+                "Unloaded " + load + " t at " + p.getName(), log.getDumpedAt(), rewards.forCheckIn(log), pickups.delivered(log));
     }
 
     @Transactional(readOnly = true)

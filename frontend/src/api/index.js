@@ -56,6 +56,25 @@ export const complaintApi = {
   },
 };
 
+export const pickupApi = {
+  site: () => api.get("/site").then((r) => (r.status === 204 ? null : r.data)),
+  saveSite: (b) => d(api.put("/site", b)),
+  mine: () => d(api.get("/pickups/my")),
+  request: (b) => d(api.post("/pickups", b)),
+  cancel: (id) => api.delete(`/pickups/${id}`),
+  register: (month) => d(api.get("/pickups/register", { params: { month } })),
+  forDriver: (lat, lng) => d(api.get("/pickups/driver", { params: { lat, lng } })),
+  accept: (id) => d(api.post(`/pickups/${id}/accept`)),
+  release: (id) => api.post(`/pickups/${id}/release`),
+  collect: async (id, photo, body) => {
+    const f = new FormData();
+    f.append("photo", await shrink(photo));
+    Object.entries(body).forEach(([k, v]) => f.append(k, v));
+    return d(api.post(`/pickups/${id}/collect`, f));
+  },
+  receipt: (token) => d(api.get(`/public/receipts/${token}`)),
+};
+
 export const rewardApi = {
   wallet: () => d(api.get("/rewards/me")),
   coupons: () => d(api.get("/rewards/coupons")),

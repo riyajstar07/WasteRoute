@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { Bell, LogOut, Map, QrCode, History, Truck, LayoutDashboard, MapPin, Users, MessageSquareWarning, Camera, ListChecks, Gift } from "lucide-react";
+import { Bell, LogOut, Map, QrCode, History, Truck, LayoutDashboard, MapPin, Users, MessageSquareWarning, Camera, ListChecks, Gift, Building2, PackageCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { notificationApi } from "../api";
 import LangButton from "./LangButton";
@@ -11,6 +11,7 @@ const NAV = {
   DRIVER: [
     { to: "/driver", label: "Find space", icon: Map, end: true },
     { to: "/driver/check-in", label: "Check in", icon: QrCode },
+    { to: "/driver/pickups", label: "Pickups", icon: PackageCheck },
     { to: "/driver/trips", label: "My trips", icon: History },
     { to: "/rewards", label: "Rewards", icon: Gift },
   ],
@@ -23,6 +24,7 @@ const NAV = {
     { to: "/citizen", label: "Map", icon: Map, end: true },
     { to: "/citizen/report", label: "Report", icon: Camera },
     { to: "/citizen/reports", label: "My reports", icon: ListChecks },
+    { to: "/citizen/society", label: "Society", icon: Building2 },
     { to: "/rewards", label: "Rewards", icon: Gift },
   ],
   ADMIN: [
@@ -64,7 +66,7 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-full lg:flex">
       {/* desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-forest-900 text-white p-4 sticky top-0 h-screen overflow-y-auto">
+      <aside className="hidden lg:flex print:hidden! flex-col w-64 shrink-0 bg-forest-900 text-white p-4 sticky top-0 h-screen overflow-y-auto">
         <Link to="/" className="px-2 pt-2"><Logo light /></Link>
         <nav className="mt-8 flex flex-col gap-1">
           {items.map((i) => <NavLink key={i.to} to={i.to} end={i.end} className={link}><i.icon size={20} />{t(i.label)}</NavLink>)}
@@ -88,7 +90,7 @@ export default function Layout({ children }) {
 
       <div className="flex-1 min-w-0">
         {/* mobile top bar */}
-        <header className="lg:hidden sticky top-0 z-[1000] bg-forest-900 text-white pl-4 pr-2 h-16 flex items-center justify-between">
+        <header className="lg:hidden print:hidden sticky top-0 z-[1000] bg-forest-900 text-white pl-4 pr-2 h-16 flex items-center justify-between">
           <Logo light />
           <div className="flex items-center">
             <LangButton className="hover:bg-white/10" />
@@ -103,7 +105,7 @@ export default function Layout({ children }) {
         <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-5 lg:py-9 pb-32 lg:pb-12">{children}</main>
 
         {/* mobile bottom nav */}
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-[1000] bg-white/95 backdrop-blur border-t border-forest-900/10 px-2 pb-[env(safe-area-inset-bottom)]">
+        <nav className="lg:hidden print:hidden fixed bottom-0 inset-x-0 z-[1000] bg-white/95 backdrop-blur border-t border-forest-900/10 px-2 pb-[env(safe-area-inset-bottom)]">
           <div className="flex justify-around">
             {items.map((i) => (
               <NavLink key={i.to} to={i.to} end={i.end}
@@ -114,7 +116,7 @@ export default function Layout({ children }) {
           </div>
         </nav>
       </div>
-      <Sahayak />
+      <div className="print:hidden"><Sahayak /></div>
     </div>
   );
 }

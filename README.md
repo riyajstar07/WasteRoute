@@ -8,6 +8,12 @@ that zone is notified. If it stays full for 4 hours, the admin is notified too.
 Citizens can report waste dumped on the road by sending a photo. There is also a small Hindi helper (Sahayak)
 that drivers can talk to, because many of them find typing hard.
 
+A housing society, hotel or office can also call a van to its gate. The driver enters the weight of wet, dry,
+sanitary and special care waste, and the gate confirms it with a 4-digit code. When the van checks in at a dumping
+point, the app adds that point to the record. The society gets a monthly record (CSV or print) and a receipt with a
+QR code that anyone can open. The record helps with the yearly return under India's Solid Waste Management Rules,
+2026. It is not a government certificate, and it ends at the dumping point, not at the processing plant.
+
 Every screen works in Hindi and English; a button in the menu switches the language.
 
 Live site: https://waste-route.vercel.app

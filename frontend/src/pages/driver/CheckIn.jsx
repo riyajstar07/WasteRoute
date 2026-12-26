@@ -80,6 +80,7 @@ export default function CheckIn() {
         <h1 className="text-4xl font-bold mt-5">{t("Dump recorded")}</h1>
         <p className="text-forest-900/70 mt-2">{t(done.message)}</p>
         {done.pointsEarned > 0 && <p className="font-bold text-forest-700 mt-1">{t("You got {points} points", { points: done.pointsEarned })}</p>}
+        {done.pickupsDelivered > 0 && <p className="mt-1">{t("Gate pickups marked unloaded here: {n}", { n: done.pickupsDelivered })}</p>}
         <Card className="p-5 mt-6 flex items-center gap-5 text-left">
           <BinMeter percent={done.fillPercent} colour={done.colour} size={72} />
           <div>

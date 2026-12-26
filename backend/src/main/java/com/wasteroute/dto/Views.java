@@ -50,7 +50,7 @@ public final class Views {
 
     public record DumpView(Long dumpId, Long pointId, String pointName, double loadTons, double newLoadTons,
                            int fillPercent, Enums.Colour colour, boolean reservationUsed, String message,
-                           LocalDateTime dumpedAt, int pointsEarned) {}
+                           LocalDateTime dumpedAt, int pointsEarned, int pickupsDelivered) {}
 
     public record DumpLogView(Long id, String pointName, String vehicle, String driver, double loadTons, LocalDateTime dumpedAt) {
         public static DumpLogView of(DumpLog d) {
@@ -77,6 +77,38 @@ public final class Views {
                     c.getCleanedBy() != null && c.getStars() == null, c.getStars(), c.getCitizenPoints(), c.getPointsNote());
         }
     }
+
+    public record SiteView(Long id, String name, String kind, String address, double latitude, double longitude) {
+        public static SiteView of(Site s) {
+            return new SiteView(s.getId(), s.getName(), s.getKind(), s.getAddress(), s.getLatitude(), s.getLongitude());
+        }
+    }
+
+    /** code and token are only for the site. The driver has to ask for the code at the gate. */
+    public record PickupView(Long id, Pickup.Status status, SiteView site, double estimatedKg, String note, String code, String token,
+                             String vehicle, double wetKg, double dryKg, double sanitaryKg, double specialKg, double totalKg,
+                             String photoUrl, LocalDateTime requestedAt, LocalDateTime collectedAt, String pointName,
+                             LocalDateTime deliveredAt, Double distanceKm) {
+        public static PickupView forSite(Pickup p) { return of(p, true, null); }
+        public static PickupView forDriver(Pickup p, Double distanceKm) { return of(p, false, distanceKm); }
+
+        private static PickupView of(Pickup p, boolean secret, Double distanceKm) {
+            DumpLog d = p.getDumpLog();
+            return new PickupView(p.getId(), p.getStatus(), SiteView.of(p.getSite()), p.getEstimatedKg(), p.getNote(),
+                    secret ? p.getCode() : null, secret ? p.getToken() : null,
+                    p.getVehicle() == null ? null : p.getVehicle().getRegNumber(), p.getWetKg(), p.getDryKg(), p.getSanitaryKg(), p.getSpecialKg(),
+                    com.wasteroute.util.GeoUtil.round2(p.totalKg()), p.getPhotoUrl(), p.getRequestedAt(), p.getCollectedAt(),
+                    d == null ? null : d.getPoint().getName(), d == null ? null : d.getDumpedAt(), distanceKm);
+        }
+    }
+
+    public record RegisterView(SiteView site, String month, double wetKg, double dryKg, double sanitaryKg, double specialKg, double totalKg,
+                               java.util.List<PickupView> rows) {}
+
+    /** Public, so it has no names of people. clearedAt is the first clearing of that point after the van unloaded there. */
+    public record ReceiptView(Long id, String siteName, String siteAddress, String vehicle, double wetKg, double dryKg, double sanitaryKg,
+                              double specialKg, double totalKg, String photoUrl, LocalDateTime collectedAt, String pointName,
+                              LocalDateTime deliveredAt, String truck, LocalDateTime clearedAt) {}
 
     public record NotificationView(Long id, Enums.NotificationType type, String message, boolean read, LocalDateTime createdAt) {
         public static NotificationView of(Notification n) {
