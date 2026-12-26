@@ -1,11 +1,12 @@
 import axios from "axios";
 
+// The long timeout below is for the free server, which can need a minute or two to start.
 // Dev (npm run dev): backend on the same host, port 8080, so a phone on the same Wi-Fi also works.
 // Production build: the backend serves this app, so the API is on the same origin.
 const fallback = import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:8080` : window.location.origin;
 export const API_ORIGIN = import.meta.env.VITE_API_ORIGIN || fallback;
 
-const api = axios.create({ baseURL: `${API_ORIGIN}/api/v1`, timeout: 30000 });
+const api = axios.create({ baseURL: `${API_ORIGIN}/api/v1`, timeout: 150000 });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("wr_token");

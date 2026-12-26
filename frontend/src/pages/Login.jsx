@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Phone, Lock, User, ArrowRight, Truck, Recycle, MapPinned, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { publicApi } from "../api";
 import { errMsg } from "../api/axios";
 import { Button, inputCls } from "../components/ui";
 import { Logo } from "../components/Layout";
@@ -22,6 +23,15 @@ export default function Login() {
   const [f, setF] = useState({ name: "", phone: "", password: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Wake the free server as soon as this page opens, and say so if it takes long.
+  const [starting, setStarting] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setStarting(true), 4000);
+    const done = () => { clearTimeout(t); setStarting(false); };
+    publicApi.config().then(done, done);
+    return () => clearTimeout(t);
+  }, []);
 
   const submit = async (e, demo) => {
     e?.preventDefault();
@@ -77,6 +87,9 @@ export default function Login() {
           <h2 className="text-3xl font-bold">{mode === "login" ? "Log in" : "Sign up as a citizen"}</h2>
           <p className="text-forest-900/60 mt-1">{mode === "login" ? "Use the phone number given by your municipality." : "Report waste on roads and see free points near you."}</p>
 
+          {starting && (
+            <p className="mt-4 rounded-2xl bg-lime-glow/20 px-4 py-3 text-sm">The server is starting. This can take a minute or two. You can log in now and wait.</p>
+          )}
           <form onSubmit={submit} className="mt-6 space-y-3">
             {mode === "register" && (
               <div className="relative"><User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-forest-900/40" />

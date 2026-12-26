@@ -221,6 +221,10 @@ Set these environment variables on the host:
 Without a MySQL database you can still run a demo with `SPRING_PROFILES_ACTIVE=h2` (data resets on every restart).
 Uploaded photos are stored on the server's disk (`UPLOAD_DIR`); on free hosts that disk is wiped on redeploy.
 
+**Render free plan:** a free server sleeps after 15 minutes without visitors. `KeepAwake.java` calls the server's own
+address every 10 minutes so it stays on. This uses at most about 735 of the 750 free hours a month, so keep only **one**
+free service in the Render workspace.
+
 ### Frontend on Vercel
 
 1. On vercel.com: **Add New → Project → import `riyajstar07/WasteRoute`**.
